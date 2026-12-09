@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #44424f;
+  --color-panel: #242130;
+  --color-row: #363046;
+  --color-ink: #eae4f0;
+  --color-ink-soft: #d5cbe3;
+  --color-ink-muted: #a79db8;
+  --color-brand: #5957b6;
+  --color-accent: #599ab1;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans);
+  --font-nav: var(--font-inter);
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
