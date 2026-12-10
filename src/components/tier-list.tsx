@@ -114,9 +114,9 @@ export function TierList({
                 </td>
                 <td>{entry.name}</td>
                 <td>{entry.tier}</td>
-                <td className="tabular-nums">{entry.winRate.toFixed(2)}</td>
-                <td className="tabular-nums">{entry.pickRate.toFixed(2)}</td>
-                <td className="tabular-nums">{entry.banRate.toFixed(2)}</td>
+                <td className="tabular-nums">{formatRate(entry.winRate)}</td>
+                <td className="tabular-nums">{formatRate(entry.pickRate)}</td>
+                <td className="tabular-nums">{formatRate(entry.banRate)}</td>
                 <td>
                   <RoleIcon role={entry.role} className="mx-auto size-8 md:size-[58px]" />
                   <span className="sr-only">{ROLE_LABELS[entry.role]}</span>
@@ -138,5 +138,14 @@ export function TierList({
         Sample data: these stats are placeholders.
       </p>
     </section>
+  );
+}
+
+function formatRate(rate: number) {
+  return (
+    <>
+      {rate.toFixed(2)}
+      <span className="ml-0.5 text-sm text-ink-muted">%</span>
+    </>
   );
 }
