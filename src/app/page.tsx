@@ -11,7 +11,8 @@ export default async function Home() {
         anotha league of legends analytics tool
       </p>
       <h1 className="mb-6 mt-4 text-4xl md:mb-9 md:mt-8 md:text-[64px] md:leading-[72px]">
-        Patch {formatPatch(version)} Tier List
+        Patch{" "}
+        <span className="text-brand">{formatPatch(version)}</span> Tier List
       </h1>
       <TierList entries={sampleTierList} version={version} />
     </main>
