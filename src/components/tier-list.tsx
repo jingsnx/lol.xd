@@ -3,7 +3,16 @@
 import Image from "next/image";
 import { useState } from "react";
 import { championIconUrl } from "@/lib/ddragon-url";
-import { ROLES, type RoleFilter, type TierListEntry } from "@/lib/types";
+import {
+  RANK_FILTERS,
+  REGION_FILTERS,
+  ROLES,
+  type RankFilter,
+  type RegionFilter,
+  type RoleFilter,
+  type TierListEntry,
+} from "@/lib/types";
+import { FilterSelect } from "./filter-select";
 import { RoleIcon } from "./role-icon";
 import { useSearch } from "./search-context";
 
@@ -41,6 +50,9 @@ export function TierList({
   version: string;
 }) {
   const [role, setRole] = useState<RoleFilter>("all");
+  // TODO: load stats for these once there is data split by rank and region.
+  const [rank, setRank] = useState<RankFilter>("emerald+");
+  const [region, setRegion] = useState<RegionFilter>("na");
   const { query } = useSearch();
 
   const search = normalize(query);
@@ -52,8 +64,8 @@ export function TierList({
 
   return (
     <section id="tier-list" aria-label="Tier list">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel px-4 py-3 sm:flex-nowrap lg:min-h-[83px]">
-        <div role="group" aria-label="Filter by role" className="flex w-full justify-center gap-1 sm:w-auto lg:gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel px-4 py-3 lg:min-h-[83px] lg:flex-nowrap">
+        <div role="group" aria-label="Filter by role" className="flex w-full justify-center gap-1 lg:w-auto lg:gap-3">
           {ROLE_FILTERS.map((filter) => (
             <button
               key={filter}
@@ -71,15 +83,24 @@ export function TierList({
           ))}
         </div>
 
-        {/* TODO: make these dropdowns once there is data to filter by. */}
-        <div className="flex flex-1 items-center justify-around gap-4 text-lg font-medium text-ink-soft md:text-2xl lg:text-[32px]">
-          <span>Emerald+</span>
+        <div className="flex flex-1 flex-wrap items-center justify-around gap-2 text-lg font-medium text-ink-soft md:text-2xl lg:flex-nowrap xl:text-[32px]">
+          <FilterSelect
+            label="Rank"
+            value={rank}
+            options={RANK_FILTERS}
+            onChange={setRank}
+          />
           <span className="text-sm leading-tight md:text-base lg:text-2xl lg:leading-6">
             Ranked
             <br />
             Solo/Duo
           </span>
-          <span>Global</span>
+          <FilterSelect
+            label="Region"
+            value={region}
+            options={REGION_FILTERS}
+            onChange={setRegion}
+          />
         </div>
       </div>
 
@@ -135,7 +156,8 @@ export function TierList({
       </div>
 
       <p className="mt-4 text-sm text-ink-soft">
-        Sample data: these stats are placeholders.
+        Sample data: these stats are placeholders and don&apos;t change with rank
+        or region yet.
       </p>
     </section>
   );
