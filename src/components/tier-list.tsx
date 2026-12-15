@@ -45,9 +45,12 @@ function normalize(text: string) {
 export function TierList({
   entries,
   version,
+  note,
 }: {
   entries: TierListEntry[];
   version: string;
+  /** Where the numbers come from. */
+  note: string;
 }) {
   const [role, setRole] = useState<RoleFilter>("all");
   // TODO: load stats for these once there is data split by rank and region.
@@ -156,8 +159,7 @@ export function TierList({
       </div>
 
       <p className="mt-4 text-sm text-ink-soft">
-        Sample data: these stats are placeholders and don&apos;t change with rank
-        or region yet.
+        {note} Rank and region don&apos;t change these stats yet.
       </p>
     </section>
   );
