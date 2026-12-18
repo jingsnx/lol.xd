@@ -11,23 +11,26 @@ import {
   writeTierList,
 } from "./stats.ts";
 
+const DEFAULT_MATCHES = 1000;
+
 const USAGE = `Usage:
-  npm run crawl -- [--matches 1000]   Fetch new matches, then update the tier list
+  npm run crawl -- [--matches ${DEFAULT_MATCHES}] [--hours 4]   Fetch new matches, then update the tier list
   npm run stats -- [--min-games ${DEFAULT_MIN_GAMES}] [--min-matches ${DEFAULT_MIN_MATCHES}]   Only update the tier list`;
 
-async function runCrawl(store: MatchStore, target: number) {
+async function runCrawl(store: MatchStore, target: number, hours?: number) {
   const key = process.env.RIOT_API_KEY;
   if (!key) throw new RiotKeyError("RIOT_API_KEY is not set");
 
   // The first Ctrl+C stops cleanly and still updates the tier list.
   const stop = new AbortController();
   process.once("SIGINT", () => stop.abort());
+  if (hours) setTimeout(() => stop.abort(), hours * 60 * 60 * 1000).unref();
 
   let total = 0;
   try {
     await crawl(new RiotClient(key, stop.signal), store, target, (saved) => {
       total = saved;
-      if (saved % 50 === 0) console.log(`${saved}/${target} matches`);
+      if (saved % 50 === 0) console.log(`${saved}${target === Infinity ? "" : `/${target}`} matches`);
     });
   } catch (error) {
     if (!stop.signal.aborted) throw error;
@@ -65,7 +68,8 @@ async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
-      matches: { type: "string", default: "1000" },
+      matches: { type: "string" },
+      hours: { type: "string" },
       "min-games": { type: "string", default: String(DEFAULT_MIN_GAMES) },
       "min-matches": { type: "string", default: String(DEFAULT_MIN_MATCHES) },
     },
@@ -73,13 +77,23 @@ async function main() {
   const [command] = positionals;
   if (command !== "crawl" && command !== "stats") throw new Error(USAGE);
 
-  const target = positiveInteger("matches", values.matches);
+  const hours = values.hours === undefined ? undefined : Number(values.hours);
+  // Longer than 24 hours would outlive a development key.
+  if (hours !== undefined && !(hours > 0 && hours <= 24)) {
+    throw new Error("--hours must be between 0 and 24");
+  }
+  // With only a time limit, fetch as many matches as fit.
+  const target = values.matches
+    ? positiveInteger("matches", values.matches)
+    : hours
+      ? Infinity
+      : DEFAULT_MATCHES;
   const minGames = positiveInteger("min-games", values["min-games"]);
   const minMatches = positiveInteger("min-matches", values["min-matches"]);
 
   const store = new MatchStore();
   try {
-    if (command === "crawl") await runCrawl(store, target);
+    if (command === "crawl") await runCrawl(store, target, hours);
     await runStats(store, minGames, minMatches);
   } finally {
     store.close();

@@ -8,6 +8,9 @@ export const SOLO_QUEUE_ID = 420;
 
 const MAX_ATTEMPTS = 6;
 
+/** Stay a little below the limits, to leave room for other calls. */
+const LIMIT_SHARE = 0.9;
+
 interface RateLimit {
   limit: number;
   seconds: number;
@@ -42,6 +45,14 @@ export interface RiotMatch {
 }
 
 export class RiotKeyError extends Error {}
+
+/** Keeps `LIMIT_SHARE` of each limit. */
+export function withHeadroom(limits: RateLimit[]): RateLimit[] {
+  return limits.map(({ limit, seconds }) => ({
+    limit: Math.max(1, Math.floor(limit * LIMIT_SHARE)),
+    seconds,
+  }));
+}
 
 /** Parses Riot's "20:1,100:120" header: 20 per 1s and 100 per 120s. */
 export function parseRateLimits(header: string): RateLimit[] {
@@ -153,13 +164,13 @@ export class RiotClient {
   }
 
   #updateLimits(host: string, header: string | null) {
-    if (header) this.#state(host).limits = parseRateLimits(header);
+    if (header) this.#state(host).limits = withHeadroom(parseRateLimits(header));
   }
 
   #state(host: string) {
     let state = this.#hosts.get(host);
     if (!state) {
-      state = { limits: DEFAULT_LIMITS, calls: [] };
+      state = { limits: withHeadroom(DEFAULT_LIMITS), calls: [] };
       this.#hosts.set(host, state);
     }
     return state;

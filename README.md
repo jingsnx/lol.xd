@@ -16,11 +16,12 @@ Development keys expire after 24 hours.
 ```sh
 npm run crawl                    # fetch 1,000 matches, then update the tier list
 npm run crawl -- --matches 5000
+npm run crawl -- --hours 4       # as many as fit in 4 hours
 npm run stats                    # only update the tier list from stored matches
 npm test
 ```
 
-A development key manages about 2,500 matches an hour. Ctrl+C stops cleanly, and the next run carries on from there. The tier list needs 1,000 matches on a patch, and leaves out champions with under 100 games in a role.
+The crawler uses 90% of the rate limit, which is roughly 1,700 matches an hour with a development key. Ctrl+C stops cleanly, and the next run carries on from there. The tier list needs 1,000 matches on a patch, and leaves out champions with under 100 games in a role.
 
 - **Win rate:** wins / games, per champion and role
 - **Pick rate:** games in that role / all matches
