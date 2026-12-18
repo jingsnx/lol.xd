@@ -8,6 +8,7 @@ import {
   RiotClient,
   RiotKeyError,
   type RiotMatch,
+  withHeadroom,
 } from "./riot.ts";
 import { buildTierList } from "./stats.ts";
 
@@ -60,6 +61,13 @@ test("waits until the oldest blocking call leaves the window", () => {
   assert.equal(msUntilSlot([], limits, 1000), 0);
   assert.equal(msUntilSlot([900, 950], limits, 1000), 1000);
   assert.equal(msUntilSlot([0, 5000, 9000], limits, 20_000), 100_100);
+});
+
+test("stays below the reported limits", () => {
+  assert.deepEqual(withHeadroom(parseRateLimits("20:1,100:120")), [
+    { limit: 18, seconds: 1 },
+    { limit: 90, seconds: 120 },
+  ]);
 });
 
 test("sorts patches numerically", () => {
