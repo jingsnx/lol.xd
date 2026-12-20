@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { championIconUrl } from "@/lib/ddragon-url";
+import { championIconUrl, formatPatch } from "@/lib/ddragon-url";
 import {
   RANK_FILTERS,
   REGION_FILTERS,
@@ -10,7 +10,7 @@ import {
   type RankFilter,
   type RegionFilter,
   type RoleFilter,
-  type TierListEntry,
+  type TierListData,
 } from "@/lib/types";
 import { FilterSelect } from "./filter-select";
 import { RoleIcon } from "./role-icon";
@@ -42,24 +42,51 @@ function normalize(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/** Null when there are no stats yet. */
+type LoadedList = TierListData | null | "loading" | "failed";
+
+function listKey(region: RegionFilter, rank: RankFilter) {
+  return new URLSearchParams({ region, rank }).toString();
+}
+
 export function TierList({
-  entries,
+  initialList,
+  isSample,
   version,
-  note,
 }: {
-  entries: TierListEntry[];
+  initialList: TierListData;
+  isSample: boolean;
   version: string;
-  /** Where the numbers come from. */
-  note: string;
 }) {
   const [role, setRole] = useState<RoleFilter>("all");
-  // TODO: load stats for these once there is data split by rank and region.
-  const [rank, setRank] = useState<RankFilter>("emerald+");
-  const [region, setRegion] = useState<RegionFilter>("na");
+  const [rank, setRank] = useState(initialList.rank);
+  const [region, setRegion] = useState(initialList.region);
+  const [lists, setLists] = useState<Record<string, LoadedList>>({
+    [listKey(initialList.region, initialList.rank)]: initialList,
+  });
   const { query } = useSearch();
 
+  async function show(nextRegion: RegionFilter, nextRank: RankFilter) {
+    setRegion(nextRegion);
+    setRank(nextRank);
+
+    const key = listKey(nextRegion, nextRank);
+    if (key in lists && lists[key] !== "failed") return;
+    setLists((current) => ({ ...current, [key]: "loading" }));
+    let loaded: LoadedList;
+    try {
+      const res = await fetch(`/api/tier-list?${key}`);
+      loaded = res.ok ? await res.json() : "failed";
+    } catch {
+      loaded = "failed";
+    }
+    setLists((current) => ({ ...current, [key]: loaded }));
+  }
+
+  const loaded = lists[listKey(region, rank)];
+  const list = typeof loaded === "string" ? null : loaded;
   const search = normalize(query);
-  const visible = entries.filter(
+  const visible = (list?.entries ?? []).filter(
     (entry) =>
       (role === "all" || entry.role === role) &&
       normalize(entry.name).includes(search),
@@ -91,7 +118,7 @@ export function TierList({
             label="Rank"
             value={rank}
             options={RANK_FILTERS}
-            onChange={setRank}
+            onChange={(value) => show(region, value)}
           />
           <span className="text-sm leading-tight md:text-base lg:text-2xl lg:leading-6">
             Ranked
@@ -102,7 +129,7 @@ export function TierList({
             label="Region"
             value={region}
             options={REGION_FILTERS}
-            onChange={setRegion}
+            onChange={(value) => show(value, rank)}
           />
         </div>
       </div>
@@ -150,7 +177,7 @@ export function TierList({
             {visible.length === 0 && (
               <tr className="h-[89px] bg-row">
                 <td colSpan={COLUMNS.length} className="text-ink-muted">
-                  No champions found
+                  {emptyMessage(loaded, region, rank)}
                 </td>
               </tr>
             )}
@@ -158,11 +185,33 @@ export function TierList({
         </table>
       </div>
 
-      <p className="mt-4 text-sm text-ink-soft">
-        {note} Rank and region don&apos;t change these stats yet.
-      </p>
+      {list && (
+        <p className="mt-4 text-sm text-ink-soft">
+          {isSample ? "Sample data: these stats are placeholders." : describe(list)}
+        </p>
+      )}
     </section>
   );
+}
+
+function emptyMessage(loaded: LoadedList, region: RegionFilter, rank: RankFilter) {
+  if (loaded === "loading") return "Loading…";
+  if (loaded === "failed") return "Couldn't load these stats";
+  if (loaded) return "No champions found";
+  return `No stats yet for ${labelOf(RANK_FILTERS, rank)} in ${labelOf(REGION_FILTERS, region)}`;
+}
+
+function describe({ patch, matches, minGames, updatedAt }: TierListData) {
+  const date = new Date(updatedAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return `Based on ${matches.toLocaleString("en-US")} matches on patch ${formatPatch(patch)}, updated ${date}. Champions with under ${minGames} games in a role are hidden.`;
+}
+
+function labelOf(options: readonly { value: string; label: string }[], value: string) {
+  return options.find((option) => option.value === value)?.label;
 }
 
 function formatRate(rate: number) {

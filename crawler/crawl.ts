@@ -1,5 +1,6 @@
-import type { Role } from "../src/lib/types.ts";
+import { REGION_FILTERS, type RegionFilter, type Role } from "../src/lib/types.ts";
 import { comparePatches, type MatchRecord, type MatchStore } from "./db.ts";
+import { type Pool, RANK_TIERS, type RankTier, REGION_ROUTES } from "./pools.ts";
 import type { RiotClient, RiotMatch } from "./riot.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -8,13 +9,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const MATCHES_PER_PLAYER = 10;
 /** Roughly one patch. */
 const LOOKBACK_MS = 14 * DAY_MS;
-const MASTER_PLAYERS_PER_SEED = 100;
+/** Ranks older than this are read from the ladder again. */
+const MAX_RANK_AGE_MS = 7 * DAY_MS;
 
-/** Emerald has far more players than Diamond, so it gets more pages. */
-const SEED_TIERS = [
-  { tier: "EMERALD", pages: 3 },
-  { tier: "DIAMOND", pages: 1 },
-];
+const APEX_TIERS: RankTier[] = ["CHALLENGER", "GRANDMASTER", "MASTER"];
 const DIVISIONS = ["I", "II", "III", "IV"];
 
 const ROLE_BY_POSITION: Record<string, Role> = {
@@ -27,77 +25,139 @@ const ROLE_BY_POSITION: Record<string, Role> = {
 
 export type CrawlClient = Pick<
   RiotClient,
-  "leagueEntries" | "masterEntries" | "matchIds" | "match"
+  "leagueEntries" | "apexEntries" | "matchIds" | "match"
 >;
 
-/** Saves up to `target` new matches, calling `onMatch` after each one. */
+/**
+ * Saves about `target` new matches from all regions, calling `onMatch` after
+ * each one. Riot limits each cluster separately, so they are crawled in parallel.
+ */
 export async function crawl(
   client: CrawlClient,
   store: MatchStore,
   target: number,
   onMatch: (saved: number) => void = () => {},
 ) {
-  let newestPatch = store.patches()[0]?.patch;
   let saved = 0;
+  let failed = false;
+  const isDone = () => failed || saved >= target;
 
-  while (saved < target) {
-    const puuid = store.nextPlayer(Date.now() - DAY_MS);
+  const clusters = Map.groupBy(
+    REGION_FILTERS.map(({ value }) => value),
+    (region) => REGION_ROUTES[region].cluster,
+  );
+  const results = await Promise.allSettled(
+    [...clusters.values()].map(async (regions) => {
+      try {
+        await crawlRegions(client, store, regions, isDone, () => onMatch(++saved));
+      } catch (error) {
+        // Stops the other clusters too.
+        failed = true;
+        throw error;
+      }
+    }),
+  );
+
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure) throw failure.reason;
+}
+
+async function crawlRegions(
+  client: CrawlClient,
+  store: MatchStore,
+  regions: RegionFilter[],
+  isDone: () => boolean,
+  onMatch: () => void,
+) {
+  const pools = new Set<Pool>(
+    regions.flatMap((region) => RANK_TIERS.map((tier) => ({ region, tier }))),
+  );
+  // Patches reach regions at different times.
+  const newestPatches = new Map<RegionFilter, string>();
+  for (const region of regions) {
+    const [newest] = store.matchCounts(region);
+    if (newest) newestPatches.set(region, newest.patch);
+  }
+
+  while (!isDone()) {
+    const pool = smallestPool(store, pools, newestPatches);
+    if (!pool) return;
+
+    const puuid = store.nextPlayer(pool, {
+      rankedAfter: Date.now() - MAX_RANK_AGE_MS,
+      crawledBefore: Date.now() - DAY_MS,
+    });
     if (!puuid) {
-      if ((await seedPlayers(client, store)) === 0) {
+      if (!(await seedPool(client, store, pool))) {
         // Past the end of the ladder, so start from the top next time.
-        store.resetSeedPage();
-        return;
+        store.setSeedPage(pool, 1);
+        pools.delete(pool);
       }
       continue;
     }
 
+    const { region, tier } = pool;
     const since = new Date(Date.now() - LOOKBACK_MS);
-    for (const id of await client.matchIds(puuid, since, MATCHES_PER_PLAYER)) {
+    for (const id of await client.matchIds(region, puuid, since, MATCHES_PER_PLAYER)) {
+      // From before the player moved here.
+      if (!id.startsWith(`${REGION_ROUTES[region].platform}_`)) continue;
       let patch = store.patchOf(id);
 
       if (!patch) {
-        const match = await client.match(id);
+        const match = await client.match(region, id);
         if (!match) continue;
-        const record = toRecord(match);
+        const record = toRecord(match, tier);
         store.saveMatch(record);
         patch = record.patch;
-        if (!record.void) onMatch(++saved);
+        if (!record.void) onMatch();
       }
 
-      if (!newestPatch || comparePatches(patch, newestPatch) > 0) newestPatch = patch;
+      const newest = newestPatches.get(region);
+      if (!newest || comparePatches(patch, newest) > 0) newestPatches.set(region, patch);
       // Ids are newest first, so the rest are from old patches too.
-      if (comparePatches(patch, newestPatch) < 0) break;
-      if (saved >= target) return;
+      else if (comparePatches(patch, newest) < 0) break;
+      if (isDone()) return;
     }
     store.markCrawled(puuid, Date.now());
   }
 }
 
-/** Queues another batch of Emerald+ players. Returns how many were new. */
-async function seedPlayers(client: CrawlClient, store: MatchStore) {
-  const round = store.nextSeedPage();
-  const puuids: string[] = [];
-
-  for (const { tier, pages } of SEED_TIERS) {
-    for (const division of DIVISIONS) {
-      for (let i = 1; i <= pages; i++) {
-        const page = (round - 1) * pages + i;
-        const entries = await client.leagueEntries(tier, division, page);
-        puuids.push(...entries.filter((e) => !e.inactive).map((e) => e.puuid));
-      }
+/** The pool with the fewest matches on its region's newest patch. */
+function smallestPool(
+  store: MatchStore,
+  pools: Set<Pool>,
+  newestPatches: Map<RegionFilter, string>,
+): Pool | undefined {
+  const counts = new Map<string, number>();
+  for (const [region, newest] of newestPatches) {
+    for (const { patch, tier, matches } of store.matchCounts(region)) {
+      if (patch === newest) counts.set(`${region}:${tier}`, matches);
     }
   }
-
-  const masters = await client.masterEntries();
-  const start = (round - 1) * MASTER_PLAYERS_PER_SEED;
-  puuids.push(
-    ...masters.slice(start, start + MASTER_PLAYERS_PER_SEED).map((e) => e.puuid),
-  );
-
-  return store.addPlayers(puuids);
+  const countOf = ({ region, tier }: Pool) => counts.get(`${region}:${tier}`) ?? 0;
+  return [...pools].sort((a, b) => countOf(a) - countOf(b))[0];
 }
 
-export function toRecord({ metadata, info }: RiotMatch): MatchRecord {
+/** Reads the pool's next ladder page. Returns false when there are none left. */
+async function seedPool(client: CrawlClient, store: MatchStore, pool: Pool) {
+  const page = store.seedPage(pool);
+  const entries = [];
+
+  if (!APEX_TIERS.includes(pool.tier)) {
+    for (const division of DIVISIONS) {
+      entries.push(...(await client.leagueEntries(pool, division, page)));
+    }
+  } else if (page === 1) {
+    entries.push(...(await client.apexEntries(pool)));
+  }
+
+  const active = entries.filter((entry) => !entry.inactive);
+  store.addPlayers(pool, active.map((entry) => entry.puuid), Date.now());
+  store.setSeedPage(pool, page + 1);
+  return entries.length > 0;
+}
+
+export function toRecord({ metadata, info }: RiotMatch, tier: RankTier): MatchRecord {
   const isVoid =
     info.participants.some((p) => p.gameEndedInEarlySurrender) ||
     (info.endOfGameResult !== undefined && info.endOfGameResult !== "GameComplete");
@@ -107,6 +167,7 @@ export function toRecord({ metadata, info }: RiotMatch): MatchRecord {
     // "16.24.846.9498" is patch 16.24, build 846.9498.
     patch: info.gameVersion.split(".").slice(0, 2).join("."),
     startedAt: info.gameStartTimestamp,
+    tier,
     void: isVoid,
     // Riot leaves the position empty when it can't tell.
     picks: info.participants.flatMap(({ championId, teamPosition, win }) => {

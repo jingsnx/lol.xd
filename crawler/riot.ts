@@ -1,8 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
+import type { RegionFilter } from "../src/lib/types.ts";
+import { type Pool, REGION_ROUTES } from "./pools.ts";
 
-/** Where players and ranks live, and where their matches live. */
-const PLATFORM_HOST = "na1.api.riotgames.com";
-const REGION_HOST = "americas.api.riotgames.com";
 const SOLO_QUEUE = "RANKED_SOLO_5x5";
 export const SOLO_QUEUE_ID = 420;
 
@@ -75,6 +74,14 @@ export function msUntilSlot(calls: number[], limits: RateLimit[], now: number) {
   return wait;
 }
 
+function platformHost(region: RegionFilter) {
+  return `${REGION_ROUTES[region].platform.toLowerCase()}.api.riotgames.com`;
+}
+
+function clusterHost(region: RegionFilter) {
+  return `${REGION_ROUTES[region].cluster}.api.riotgames.com`;
+}
+
 export class RiotClient {
   #key: string;
   #signal?: AbortSignal;
@@ -86,30 +93,32 @@ export class RiotClient {
     this.#signal = signal;
   }
 
-  async leagueEntries(tier: string, division: string, page: number) {
+  /** For Diamond and below. */
+  async leagueEntries({ region, tier }: Pool, division: string, page: number) {
     const path = `/lol/league/v4/entries/${SOLO_QUEUE}/${tier}/${division}?page=${page}`;
-    return (await this.#get<LeagueEntry[]>(PLATFORM_HOST, path)) ?? [];
+    return (await this.#get<LeagueEntry[]>(platformHost(region), path)) ?? [];
   }
 
-  async masterEntries() {
-    const path = `/lol/league/v4/masterleagues/by-queue/${SOLO_QUEUE}`;
-    const league = await this.#get<{ entries: LeagueEntry[] }>(PLATFORM_HOST, path);
+  /** For Master and above, which have no divisions or pages. */
+  async apexEntries({ region, tier }: Pool) {
+    const path = `/lol/league/v4/${tier.toLowerCase()}leagues/by-queue/${SOLO_QUEUE}`;
+    const league = await this.#get<{ entries: LeagueEntry[] }>(platformHost(region), path);
     return league?.entries ?? [];
   }
 
   /** Newest first. */
-  async matchIds(puuid: string, startTime: Date, count: number) {
+  async matchIds(region: RegionFilter, puuid: string, startTime: Date, count: number) {
     const params = new URLSearchParams({
       queue: String(SOLO_QUEUE_ID),
       startTime: String(Math.floor(startTime.getTime() / 1000)),
       count: String(count),
     });
     const path = `/lol/match/v5/matches/by-puuid/${puuid}/ids?${params}`;
-    return (await this.#get<string[]>(REGION_HOST, path)) ?? [];
+    return (await this.#get<string[]>(clusterHost(region), path)) ?? [];
   }
 
-  match(id: string) {
-    return this.#get<RiotMatch>(REGION_HOST, `/lol/match/v5/matches/${id}`);
+  match(region: RegionFilter, id: string) {
+    return this.#get<RiotMatch>(clusterHost(region), `/lol/match/v5/matches/${id}`);
   }
 
   /** Resolves to null when Riot has no such resource. */

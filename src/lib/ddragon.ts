@@ -21,12 +21,3 @@ export async function getGameVersion(): Promise<string> {
     return FALLBACK_VERSION;
   }
 }
-
-/**
- * Riot names patches by year (26.23), while Data Dragon kept the old
- * season-based major version (16.23.1), which is ten behind.
- */
-export function formatPatch(version: string): string {
-  const [major, minor] = version.split(".");
-  return `${Number(major) + 10}.${minor.padStart(2, "0")}`;
-}

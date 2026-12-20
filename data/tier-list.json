@@ -1,1853 +1,2062 @@
-{
-  "patch": "16.24",
-  "matches": 7959,
-  "minGames": 100,
-  "updatedAt": "2026-12-15T22:28:59.141Z",
-  "entries": [
-    {
-      "championId": "Riven",
-      "name": "Riven",
-      "role": "mid",
-      "winRate": 64.42,
-      "pickRate": 1.31,
-      "banRate": 3.91,
-      "tier": "S"
-    },
-    {
-      "championId": "DrMundo",
-      "name": "Dr. Mundo",
-      "role": "jungle",
-      "winRate": 60.83,
-      "pickRate": 1.51,
-      "banRate": 3.93,
-      "tier": "S"
-    },
-    {
-      "championId": "Nidalee",
-      "name": "Nidalee",
-      "role": "jungle",
-      "winRate": 58.65,
-      "pickRate": 1.67,
-      "banRate": 0.38,
-      "tier": "S"
-    },
-    {
-      "championId": "Trundle",
-      "name": "Trundle",
-      "role": "top",
-      "winRate": 57.89,
-      "pickRate": 1.67,
-      "banRate": 0.93,
-      "tier": "S"
-    },
-    {
-      "championId": "Belveth",
-      "name": "Bel'Veth",
-      "role": "jungle",
-      "winRate": 57.66,
-      "pickRate": 5.25,
-      "banRate": 11.68,
-      "tier": "S"
-    },
-    {
-      "championId": "Skarner",
-      "name": "Skarner",
-      "role": "jungle",
-      "winRate": 57.28,
-      "pickRate": 1.29,
-      "banRate": 0.13,
-      "tier": "S"
-    },
-    {
-      "championId": "Velkoz",
-      "name": "Vel'Koz",
-      "role": "bottom",
-      "winRate": 57.01,
-      "pickRate": 1.34,
-      "banRate": 3.07,
-      "tier": "S"
-    },
-    {
-      "championId": "Irelia",
-      "name": "Irelia",
-      "role": "top",
-      "winRate": 56.92,
-      "pickRate": 3.18,
-      "banRate": 10.25,
-      "tier": "S"
-    },
-    {
-      "championId": "RekSai",
-      "name": "Rek'Sai",
-      "role": "jungle",
-      "winRate": 56.82,
-      "pickRate": 1.66,
-      "banRate": 0.73,
-      "tier": "S"
-    },
-    {
-      "championId": "Olaf",
-      "name": "Olaf",
-      "role": "top",
-      "winRate": 56.78,
-      "pickRate": 2.5,
-      "banRate": 3.71,
-      "tier": "S"
-    },
-    {
-      "championId": "Sion",
-      "name": "Sion",
-      "role": "jungle",
-      "winRate": 56.43,
-      "pickRate": 8.02,
-      "banRate": 8.12,
-      "tier": "S"
-    },
-    {
-      "championId": "Anivia",
-      "name": "Anivia",
-      "role": "mid",
-      "winRate": 56.15,
-      "pickRate": 2.35,
-      "banRate": 3.32,
-      "tier": "S"
-    },
-    {
-      "championId": "Neeko",
-      "name": "Neeko",
-      "role": "support",
-      "winRate": 56,
-      "pickRate": 1.88,
-      "banRate": 1.18,
-      "tier": "S"
-    },
-    {
-      "championId": "Naafiri",
-      "name": "Naafiri",
-      "role": "jungle",
-      "winRate": 55.6,
-      "pickRate": 3.03,
-      "banRate": 7.7,
-      "tier": "S"
-    },
-    {
-      "championId": "Hwei",
-      "name": "Hwei",
-      "role": "bottom",
-      "winRate": 55.56,
-      "pickRate": 1.58,
-      "banRate": 3.22,
-      "tier": "S"
-    },
-    {
-      "championId": "Diana",
-      "name": "Diana",
-      "role": "mid",
-      "winRate": 55.35,
-      "pickRate": 2.7,
-      "banRate": 2.25,
-      "tier": "S"
-    },
-    {
-      "championId": "Viktor",
-      "name": "Viktor",
-      "role": "bottom",
-      "winRate": 55.14,
-      "pickRate": 1.34,
-      "banRate": 8.47,
-      "tier": "S"
-    },
-    {
-      "championId": "Fiddlesticks",
-      "name": "Fiddlesticks",
-      "role": "jungle",
-      "winRate": 54.94,
-      "pickRate": 2.04,
-      "banRate": 1.8,
-      "tier": "S"
-    },
-    {
-      "championId": "Brand",
-      "name": "Brand",
-      "role": "support",
-      "winRate": 54.94,
-      "pickRate": 2.04,
-      "banRate": 2.51,
-      "tier": "S"
-    },
-    {
-      "championId": "Senna",
-      "name": "Senna",
-      "role": "support",
-      "winRate": 54.73,
-      "pickRate": 7.97,
-      "banRate": 2.1,
-      "tier": "S"
-    },
-    {
-      "championId": "Akali",
-      "name": "Akali",
-      "role": "top",
-      "winRate": 54.69,
-      "pickRate": 2.41,
-      "banRate": 20.57,
-      "tier": "S"
-    },
-    {
-      "championId": "Taric",
-      "name": "Taric",
-      "role": "support",
-      "winRate": 54.69,
-      "pickRate": 1.61,
-      "banRate": 0.45,
-      "tier": "A"
-    },
-    {
-      "championId": "Nasus",
-      "name": "Nasus",
-      "role": "top",
-      "winRate": 54.58,
-      "pickRate": 3.29,
-      "banRate": 6.72,
-      "tier": "A"
-    },
-    {
-      "championId": "Renata",
-      "name": "Renata Glasc",
-      "role": "support",
-      "winRate": 54.48,
-      "pickRate": 1.82,
-      "banRate": 0.4,
-      "tier": "A"
-    },
-    {
-      "championId": "Alistar",
-      "name": "Alistar",
-      "role": "support",
-      "winRate": 54.41,
-      "pickRate": 6.7,
-      "banRate": 4.66,
-      "tier": "A"
-    },
-    {
-      "championId": "Sivir",
-      "name": "Sivir",
-      "role": "bottom",
-      "winRate": 54.4,
-      "pickRate": 4.85,
-      "banRate": 2.17,
-      "tier": "A"
-    },
-    {
-      "championId": "Kayle",
-      "name": "Kayle",
-      "role": "top",
-      "winRate": 54.19,
-      "pickRate": 2.55,
-      "banRate": 2.21,
-      "tier": "A"
-    },
-    {
-      "championId": "Nunu",
-      "name": "Nunu & Willump",
-      "role": "jungle",
-      "winRate": 54.13,
-      "pickRate": 3.04,
-      "banRate": 1.5,
-      "tier": "A"
-    },
-    {
-      "championId": "Galio",
-      "name": "Galio",
-      "role": "support",
-      "winRate": 53.96,
-      "pickRate": 1.75,
-      "banRate": 3.51,
-      "tier": "A"
-    },
-    {
-      "championId": "KogMaw",
-      "name": "Kog'Maw",
-      "role": "bottom",
-      "winRate": 53.5,
-      "pickRate": 3.05,
-      "banRate": 1.07,
-      "tier": "A"
-    },
-    {
-      "championId": "Zyra",
-      "name": "Zyra",
-      "role": "jungle",
-      "winRate": 53.42,
-      "pickRate": 1.83,
-      "banRate": 4.82,
-      "tier": "A"
-    },
-    {
-      "championId": "Rumble",
-      "name": "Rumble",
-      "role": "top",
-      "winRate": 53.39,
-      "pickRate": 1.48,
-      "banRate": 0.34,
-      "tier": "A"
-    },
-    {
-      "championId": "Darius",
-      "name": "Darius",
-      "role": "jungle",
-      "winRate": 53.13,
-      "pickRate": 1.61,
-      "banRate": 12.56,
-      "tier": "A"
-    },
-    {
-      "championId": "Poppy",
-      "name": "Poppy",
-      "role": "support",
-      "winRate": 53.06,
-      "pickRate": 1.85,
-      "banRate": 2.84,
-      "tier": "A"
-    },
-    {
-      "championId": "Gwen",
-      "name": "Gwen",
-      "role": "top",
-      "winRate": 52.99,
-      "pickRate": 2.94,
-      "banRate": 4.94,
-      "tier": "A"
-    },
-    {
-      "championId": "TahmKench",
-      "name": "Tahm Kench",
-      "role": "top",
-      "winRate": 52.78,
-      "pickRate": 1.36,
-      "banRate": 2.54,
-      "tier": "A"
-    },
-    {
-      "championId": "XinZhao",
-      "name": "Xin Zhao",
-      "role": "jungle",
-      "winRate": 52.74,
-      "pickRate": 1.83,
-      "banRate": 0.52,
-      "tier": "A"
-    },
-    {
-      "championId": "Taliyah",
-      "name": "Taliyah",
-      "role": "jungle",
-      "winRate": 52.63,
-      "pickRate": 1.91,
-      "banRate": 1.55,
-      "tier": "A"
-    },
-    {
-      "championId": "Yasuo",
-      "name": "Yasuo",
-      "role": "mid",
-      "winRate": 52.62,
-      "pickRate": 8.17,
-      "banRate": 34.01,
-      "tier": "A"
-    },
-    {
-      "championId": "Gnar",
-      "name": "Gnar",
-      "role": "top",
-      "winRate": 52.57,
-      "pickRate": 3.18,
-      "banRate": 1.03,
-      "tier": "A"
-    },
-    {
-      "championId": "Locke",
-      "name": "Locke",
-      "role": "mid",
-      "winRate": 52.55,
-      "pickRate": 3.95,
-      "banRate": 15,
-      "tier": "A"
-    },
-    {
-      "championId": "Jinx",
-      "name": "Jinx",
-      "role": "bottom",
-      "winRate": 52.53,
-      "pickRate": 9.95,
-      "banRate": 5.39,
-      "tier": "A"
-    },
-    {
-      "championId": "Morgana",
-      "name": "Morgana",
-      "role": "support",
-      "winRate": 52.43,
-      "pickRate": 3.62,
-      "banRate": 13.49,
-      "tier": "A"
-    },
-    {
-      "championId": "Zilean",
-      "name": "Zilean",
-      "role": "support",
-      "winRate": 52.34,
-      "pickRate": 3.22,
-      "banRate": 3.61,
-      "tier": "A"
-    },
-    {
-      "championId": "Shen",
-      "name": "Shen",
-      "role": "top",
-      "winRate": 52.27,
-      "pickRate": 3.87,
-      "banRate": 1.17,
-      "tier": "A"
-    },
-    {
-      "championId": "Blitzcrank",
-      "name": "Blitzcrank",
-      "role": "support",
-      "winRate": 52.18,
-      "pickRate": 8.93,
-      "banRate": 23.01,
-      "tier": "A"
-    },
-    {
-      "championId": "Leblanc",
-      "name": "LeBlanc",
-      "role": "mid",
-      "winRate": 52.08,
-      "pickRate": 3.93,
-      "banRate": 12.41,
-      "tier": "A"
-    },
-    {
-      "championId": "Nami",
-      "name": "Nami",
-      "role": "support",
-      "winRate": 52.04,
-      "pickRate": 15.4,
-      "banRate": 1.78,
-      "tier": "A"
-    },
-    {
-      "championId": "Xerath",
-      "name": "Xerath",
-      "role": "support",
-      "winRate": 51.88,
-      "pickRate": 2.01,
-      "banRate": 4.23,
-      "tier": "A"
-    },
-    {
-      "championId": "Garen",
-      "name": "Garen",
-      "role": "top",
-      "winRate": 51.87,
-      "pickRate": 9.76,
-      "banRate": 7.51,
-      "tier": "A"
-    },
-    {
-      "championId": "Ekko",
-      "name": "Ekko",
-      "role": "mid",
-      "winRate": 51.86,
-      "pickRate": 7.1,
-      "banRate": 10.23,
-      "tier": "A"
-    },
-    {
-      "championId": "Chogath",
-      "name": "Cho'Gath",
-      "role": "top",
-      "winRate": 51.79,
-      "pickRate": 3.52,
-      "banRate": 10.33,
-      "tier": "A"
-    },
-    {
-      "championId": "Amumu",
-      "name": "Amumu",
-      "role": "jungle",
-      "winRate": 51.78,
-      "pickRate": 2.48,
-      "banRate": 1.26,
-      "tier": "A"
-    },
-    {
-      "championId": "Sejuani",
-      "name": "Sejuani",
-      "role": "jungle",
-      "winRate": 51.77,
-      "pickRate": 1.77,
-      "banRate": 0.19,
-      "tier": "A"
-    },
-    {
-      "championId": "Zed",
-      "name": "Zed",
-      "role": "mid",
-      "winRate": 51.72,
-      "pickRate": 5.86,
-      "banRate": 16.57,
-      "tier": "A"
-    },
-    {
-      "championId": "TwistedFate",
-      "name": "Twisted Fate",
-      "role": "mid",
-      "winRate": 51.72,
-      "pickRate": 5.47,
-      "banRate": 0.75,
-      "tier": "A"
-    },
-    {
-      "championId": "Tryndamere",
-      "name": "Tryndamere",
-      "role": "top",
-      "winRate": 51.71,
-      "pickRate": 3.3,
-      "banRate": 5.13,
-      "tier": "A"
-    },
-    {
-      "championId": "Smolder",
-      "name": "Smolder",
-      "role": "bottom",
-      "winRate": 51.65,
-      "pickRate": 8.73,
-      "banRate": 3.46,
-      "tier": "A"
-    },
-    {
-      "championId": "Yone",
-      "name": "Yone",
-      "role": "top",
-      "winRate": 51.63,
-      "pickRate": 5.77,
-      "banRate": 18.88,
-      "tier": "A"
-    },
-    {
-      "championId": "Annie",
-      "name": "Annie",
-      "role": "mid",
-      "winRate": 51.61,
-      "pickRate": 3.12,
-      "banRate": 1.26,
-      "tier": "A"
-    },
-    {
-      "championId": "Yorick",
-      "name": "Yorick",
-      "role": "top",
-      "winRate": 51.6,
-      "pickRate": 3.53,
-      "banRate": 6.63,
-      "tier": "A"
-    },
-    {
-      "championId": "Braum",
-      "name": "Braum",
-      "role": "support",
-      "winRate": 51.58,
-      "pickRate": 4.77,
-      "banRate": 6.82,
-      "tier": "A"
-    },
-    {
-      "championId": "Soraka",
-      "name": "Soraka",
-      "role": "support",
-      "winRate": 51.57,
-      "pickRate": 5.19,
-      "banRate": 2.73,
-      "tier": "B"
-    },
-    {
-      "championId": "Sion",
-      "name": "Sion",
-      "role": "top",
-      "winRate": 51.57,
-      "pickRate": 3.61,
-      "banRate": 8.12,
-      "tier": "B"
-    },
-    {
-      "championId": "Aurora",
-      "name": "Aurora",
-      "role": "mid",
-      "winRate": 51.57,
-      "pickRate": 3.19,
-      "banRate": 1.87,
-      "tier": "B"
-    },
-    {
-      "championId": "Twitch",
-      "name": "Twitch",
-      "role": "bottom",
-      "winRate": 51.46,
-      "pickRate": 7.33,
-      "banRate": 13.09,
-      "tier": "B"
-    },
-    {
-      "championId": "DrMundo",
-      "name": "Dr. Mundo",
-      "role": "top",
-      "winRate": 51.46,
-      "pickRate": 4.3,
-      "banRate": 3.93,
-      "tier": "B"
-    },
-    {
-      "championId": "Draven",
-      "name": "Draven",
-      "role": "bottom",
-      "winRate": 51.34,
-      "pickRate": 5.16,
-      "banRate": 17.05,
-      "tier": "B"
-    },
-    {
-      "championId": "Yuumi",
-      "name": "Yuumi",
-      "role": "support",
-      "winRate": 51.29,
-      "pickRate": 6.35,
-      "banRate": 6.01,
-      "tier": "B"
-    },
-    {
-      "championId": "Thresh",
-      "name": "Thresh",
-      "role": "support",
-      "winRate": 51.23,
-      "pickRate": 11.77,
-      "banRate": 9.9,
-      "tier": "B"
-    },
-    {
-      "championId": "Kindred",
-      "name": "Kindred",
-      "role": "jungle",
-      "winRate": 51.22,
-      "pickRate": 4.12,
-      "banRate": 3.91,
-      "tier": "B"
-    },
-    {
-      "championId": "Corki",
-      "name": "Corki",
-      "role": "bottom",
-      "winRate": 51.16,
-      "pickRate": 7.02,
-      "banRate": 1.8,
-      "tier": "B"
-    },
-    {
-      "championId": "Syndra",
-      "name": "Syndra",
-      "role": "mid",
-      "winRate": 51.14,
-      "pickRate": 6.04,
-      "banRate": 9.75,
-      "tier": "B"
-    },
-    {
-      "championId": "Lucian",
-      "name": "Lucian",
-      "role": "bottom",
-      "winRate": 51.11,
-      "pickRate": 6.81,
-      "banRate": 1.8,
-      "tier": "B"
-    },
-    {
-      "championId": "Kalista",
-      "name": "Kalista",
-      "role": "bottom",
-      "winRate": 51.11,
-      "pickRate": 2.26,
-      "banRate": 0.89,
-      "tier": "B"
-    },
-    {
-      "championId": "Yasuo",
-      "name": "Yasuo",
-      "role": "top",
-      "winRate": 51.06,
-      "pickRate": 2.36,
-      "banRate": 34.01,
-      "tier": "B"
-    },
-    {
-      "championId": "Katarina",
-      "name": "Katarina",
-      "role": "mid",
-      "winRate": 51.01,
-      "pickRate": 5.62,
-      "banRate": 9.78,
-      "tier": "B"
-    },
-    {
-      "championId": "Xerath",
-      "name": "Xerath",
-      "role": "mid",
-      "winRate": 50.99,
-      "pickRate": 3.82,
-      "banRate": 4.23,
-      "tier": "B"
-    },
-    {
-      "championId": "Darius",
-      "name": "Darius",
-      "role": "top",
-      "winRate": 50.87,
-      "pickRate": 7.9,
-      "banRate": 12.56,
-      "tier": "B"
-    },
-    {
-      "championId": "Ashe",
-      "name": "Ashe",
-      "role": "bottom",
-      "winRate": 50.79,
-      "pickRate": 5.59,
-      "banRate": 1.65,
-      "tier": "B"
-    },
-    {
-      "championId": "Yasuo",
-      "name": "Yasuo",
-      "role": "bottom",
-      "winRate": 50.79,
-      "pickRate": 2.37,
-      "banRate": 34.01,
-      "tier": "B"
-    },
-    {
-      "championId": "Jhin",
-      "name": "Jhin",
-      "role": "bottom",
-      "winRate": 50.75,
-      "pickRate": 18.32,
-      "banRate": 3.24,
-      "tier": "B"
-    },
-    {
-      "championId": "Kassadin",
-      "name": "Kassadin",
-      "role": "mid",
-      "winRate": 50.75,
-      "pickRate": 3.34,
-      "banRate": 2.44,
-      "tier": "B"
-    },
-    {
-      "championId": "Udyr",
-      "name": "Udyr",
-      "role": "jungle",
-      "winRate": 50.67,
-      "pickRate": 2.8,
-      "banRate": 1.96,
-      "tier": "B"
-    },
-    {
-      "championId": "Galio",
-      "name": "Galio",
-      "role": "mid",
-      "winRate": 50.62,
-      "pickRate": 5.06,
-      "banRate": 3.51,
-      "tier": "B"
-    },
-    {
-      "championId": "Sona",
-      "name": "Sona",
-      "role": "support",
-      "winRate": 50.59,
-      "pickRate": 6.43,
-      "banRate": 1.04,
-      "tier": "B"
-    },
-    {
-      "championId": "Vladimir",
-      "name": "Vladimir",
-      "role": "mid",
-      "winRate": 50.53,
-      "pickRate": 4.75,
-      "banRate": 6.22,
-      "tier": "B"
-    },
-    {
-      "championId": "Qiyana",
-      "name": "Qiyana",
-      "role": "jungle",
-      "winRate": 50.52,
-      "pickRate": 3.61,
-      "banRate": 9,
-      "tier": "B"
-    },
-    {
-      "championId": "Zeri",
-      "name": "Zeri",
-      "role": "bottom",
-      "winRate": 50.49,
-      "pickRate": 6.45,
-      "banRate": 2.32,
-      "tier": "B"
-    },
-    {
-      "championId": "Velkoz",
-      "name": "Vel'Koz",
-      "role": "mid",
-      "winRate": 50.45,
-      "pickRate": 1.39,
-      "banRate": 3.07,
-      "tier": "B"
-    },
-    {
-      "championId": "Elise",
-      "name": "Elise",
-      "role": "jungle",
-      "winRate": 50.44,
-      "pickRate": 2.84,
-      "banRate": 1.81,
-      "tier": "B"
-    },
-    {
-      "championId": "Fiora",
-      "name": "Fiora",
-      "role": "top",
-      "winRate": 50.42,
-      "pickRate": 4.49,
-      "banRate": 7.1,
-      "tier": "B"
-    },
-    {
-      "championId": "Yone",
-      "name": "Yone",
-      "role": "mid",
-      "winRate": 50.38,
-      "pickRate": 8.33,
-      "banRate": 18.88,
-      "tier": "B"
-    },
-    {
-      "championId": "Zaahen",
-      "name": "Zaahen",
-      "role": "top",
-      "winRate": 50.36,
-      "pickRate": 3.44,
-      "banRate": 2.02,
-      "tier": "B"
-    },
-    {
-      "championId": "Malphite",
-      "name": "Malphite",
-      "role": "top",
-      "winRate": 50.31,
-      "pickRate": 6.04,
-      "banRate": 19.36,
-      "tier": "B"
-    },
-    {
-      "championId": "Rakan",
-      "name": "Rakan",
-      "role": "support",
-      "winRate": 50.18,
-      "pickRate": 3.58,
-      "banRate": 0.25,
-      "tier": "B"
-    },
-    {
-      "championId": "Ornn",
-      "name": "Ornn",
-      "role": "top",
-      "winRate": 50.16,
-      "pickRate": 3.91,
-      "banRate": 0.54,
-      "tier": "B"
-    },
-    {
-      "championId": "Talon",
-      "name": "Talon",
-      "role": "jungle",
-      "winRate": 50.14,
-      "pickRate": 4.41,
-      "banRate": 6.61,
-      "tier": "B"
-    },
-    {
-      "championId": "Briar",
-      "name": "Briar",
-      "role": "jungle",
-      "winRate": 50.13,
-      "pickRate": 4.76,
-      "banRate": 10.11,
-      "tier": "B"
-    },
-    {
-      "championId": "Renekton",
-      "name": "Renekton",
-      "role": "top",
-      "winRate": 50.11,
-      "pickRate": 5.79,
-      "banRate": 5.73,
-      "tier": "B"
-    },
-    {
-      "championId": "MissFortune",
-      "name": "Miss Fortune",
-      "role": "bottom",
-      "winRate": 50.09,
-      "pickRate": 6.77,
-      "banRate": 0.89,
-      "tier": "B"
-    },
-    {
-      "championId": "Xayah",
-      "name": "Xayah",
-      "role": "bottom",
-      "winRate": 50.09,
-      "pickRate": 6.75,
-      "banRate": 2.51,
-      "tier": "B"
-    },
-    {
-      "championId": "Nautilus",
-      "name": "Nautilus",
-      "role": "support",
-      "winRate": 50.07,
-      "pickRate": 9.41,
-      "banRate": 14.5,
-      "tier": "B"
-    },
-    {
-      "championId": "Viego",
-      "name": "Viego",
-      "role": "jungle",
-      "winRate": 50,
-      "pickRate": 7.26,
-      "banRate": 6.03,
-      "tier": "B"
-    },
-    {
-      "championId": "Lissandra",
-      "name": "Lissandra",
-      "role": "mid",
-      "winRate": 50,
-      "pickRate": 3.77,
-      "banRate": 3.07,
-      "tier": "B"
-    },
-    {
-      "championId": "Riven",
-      "name": "Riven",
-      "role": "top",
-      "winRate": 50,
-      "pickRate": 3.67,
-      "banRate": 3.91,
-      "tier": "B"
-    },
-    {
-      "championId": "Veigar",
-      "name": "Veigar",
-      "role": "mid",
-      "winRate": 50,
-      "pickRate": 3.44,
-      "banRate": 1.03,
-      "tier": "B"
-    },
-    {
-      "championId": "Zyra",
-      "name": "Zyra",
-      "role": "support",
-      "winRate": 50,
-      "pickRate": 3.12,
-      "banRate": 4.82,
-      "tier": "B"
-    },
-    {
-      "championId": "Yunara",
-      "name": "Yunara",
-      "role": "bottom",
-      "winRate": 49.94,
-      "pickRate": 10.19,
-      "banRate": 4.8,
-      "tier": "B"
-    },
-    {
-      "championId": "Jax",
-      "name": "Jax",
-      "role": "top",
-      "winRate": 49.89,
-      "pickRate": 5.89,
-      "banRate": 11.57,
-      "tier": "B"
-    },
-    {
-      "championId": "Ekko",
-      "name": "Ekko",
-      "role": "jungle",
-      "winRate": 49.85,
-      "pickRate": 4.28,
-      "banRate": 10.23,
-      "tier": "B"
-    },
-    {
-      "championId": "Ambessa",
-      "name": "Ambessa",
-      "role": "top",
-      "winRate": 49.85,
-      "pickRate": 4.06,
-      "banRate": 5.08,
-      "tier": "B"
-    },
-    {
-      "championId": "Lillia",
-      "name": "Lillia",
-      "role": "jungle",
-      "winRate": 49.79,
-      "pickRate": 6.08,
-      "banRate": 10.89,
-      "tier": "B"
-    },
-    {
-      "championId": "Aatrox",
-      "name": "Aatrox",
-      "role": "top",
-      "winRate": 49.79,
-      "pickRate": 5.86,
-      "banRate": 6.87,
-      "tier": "B"
-    },
-    {
-      "championId": "Leona",
-      "name": "Leona",
-      "role": "support",
-      "winRate": 49.76,
-      "pickRate": 7.75,
-      "banRate": 10.63,
-      "tier": "B"
-    },
-    {
-      "championId": "Mordekaiser",
-      "name": "Mordekaiser",
-      "role": "top",
-      "winRate": 49.69,
-      "pickRate": 5.99,
-      "banRate": 8.28,
-      "tier": "B"
-    },
-    {
-      "championId": "Jayce",
-      "name": "Jayce",
-      "role": "top",
-      "winRate": 49.62,
-      "pickRate": 3.27,
-      "banRate": 6.78,
-      "tier": "B"
-    },
-    {
-      "championId": "MonkeyKing",
-      "name": "Wukong",
-      "role": "jungle",
-      "winRate": 49.6,
-      "pickRate": 4.76,
-      "banRate": 5.88,
-      "tier": "B"
-    },
-    {
-      "championId": "Kayn",
-      "name": "Kayn",
-      "role": "jungle",
-      "winRate": 49.57,
-      "pickRate": 5.91,
-      "banRate": 5.26,
-      "tier": "B"
-    },
-    {
-      "championId": "Ahri",
-      "name": "Ahri",
-      "role": "mid",
-      "winRate": 49.46,
-      "pickRate": 10.44,
-      "banRate": 5.97,
-      "tier": "B"
-    },
-    {
-      "championId": "Maokai",
-      "name": "Maokai",
-      "role": "support",
-      "winRate": 49.44,
-      "pickRate": 2.24,
-      "banRate": 0.24,
-      "tier": "B"
-    },
-    {
-      "championId": "Azir",
-      "name": "Azir",
-      "role": "mid",
-      "winRate": 49.41,
-      "pickRate": 2.14,
-      "banRate": 0.69,
-      "tier": "B"
-    },
-    {
-      "championId": "Irelia",
-      "name": "Irelia",
-      "role": "mid",
-      "winRate": 49.38,
-      "pickRate": 2.04,
-      "banRate": 10.25,
-      "tier": "B"
-    },
-    {
-      "championId": "Akali",
-      "name": "Akali",
-      "role": "mid",
-      "winRate": 49.36,
-      "pickRate": 5.93,
-      "banRate": 20.57,
-      "tier": "B"
-    },
-    {
-      "championId": "Malzahar",
-      "name": "Malzahar",
-      "role": "mid",
-      "winRate": 49.34,
-      "pickRate": 4.79,
-      "banRate": 7.68,
-      "tier": "B"
-    },
-    {
-      "championId": "Karma",
-      "name": "Karma",
-      "role": "support",
-      "winRate": 49.32,
-      "pickRate": 5.53,
-      "banRate": 2.58,
-      "tier": "B"
-    },
-    {
-      "championId": "Pyke",
-      "name": "Pyke",
-      "role": "support",
-      "winRate": 49.31,
-      "pickRate": 5.48,
-      "banRate": 25.25,
-      "tier": "B"
-    },
-    {
-      "championId": "Urgot",
-      "name": "Urgot",
-      "role": "top",
-      "winRate": 49.24,
-      "pickRate": 3.32,
-      "banRate": 1.37,
-      "tier": "B"
-    },
-    {
-      "championId": "Evelynn",
-      "name": "Evelynn",
-      "role": "jungle",
-      "winRate": 49.11,
-      "pickRate": 2.81,
-      "banRate": 3.02,
-      "tier": "B"
-    },
-    {
-      "championId": "Mel",
-      "name": "Mel",
-      "role": "mid",
-      "winRate": 49.04,
-      "pickRate": 1.97,
-      "banRate": 6.03,
-      "tier": "B"
-    },
-    {
-      "championId": "Vex",
-      "name": "Vex",
-      "role": "mid",
-      "winRate": 49.03,
-      "pickRate": 2.59,
-      "banRate": 3.74,
-      "tier": "B"
-    },
-    {
-      "championId": "Caitlyn",
-      "name": "Caitlyn",
-      "role": "bottom",
-      "winRate": 48.98,
-      "pickRate": 9.23,
-      "banRate": 15.58,
-      "tier": "B"
-    },
-    {
-      "championId": "Shaco",
-      "name": "Shaco",
-      "role": "jungle",
-      "winRate": 48.98,
-      "pickRate": 4.31,
-      "banRate": 15.25,
-      "tier": "B"
-    },
-    {
-      "championId": "LeeSin",
-      "name": "Lee Sin",
-      "role": "jungle",
-      "winRate": 48.97,
-      "pickRate": 6.08,
-      "banRate": 3.88,
-      "tier": "C"
-    },
-    {
-      "championId": "Zaahen",
-      "name": "Zaahen",
-      "role": "jungle",
-      "winRate": 48.97,
-      "pickRate": 1.82,
-      "banRate": 2.02,
-      "tier": "C"
-    },
-    {
-      "championId": "Khazix",
-      "name": "Kha'Zix",
-      "role": "jungle",
-      "winRate": 48.92,
-      "pickRate": 5.8,
-      "banRate": 4.15,
-      "tier": "C"
-    },
-    {
-      "championId": "Lux",
-      "name": "Lux",
-      "role": "mid",
-      "winRate": 48.92,
-      "pickRate": 3.49,
-      "banRate": 2.49,
-      "tier": "C"
-    },
-    {
-      "championId": "Vayne",
-      "name": "Vayne",
-      "role": "bottom",
-      "winRate": 48.91,
-      "pickRate": 5.75,
-      "banRate": 4.44,
-      "tier": "C"
-    },
-    {
-      "championId": "Jayce",
-      "name": "Jayce",
-      "role": "jungle",
-      "winRate": 48.89,
-      "pickRate": 2.83,
-      "banRate": 6.78,
-      "tier": "C"
-    },
-    {
-      "championId": "Rengar",
-      "name": "Rengar",
-      "role": "jungle",
-      "winRate": 48.83,
-      "pickRate": 5.89,
-      "banRate": 14.21,
-      "tier": "C"
-    },
-    {
-      "championId": "Camille",
-      "name": "Camille",
-      "role": "top",
-      "winRate": 48.83,
-      "pickRate": 5.35,
-      "banRate": 2.88,
-      "tier": "C"
-    },
-    {
-      "championId": "Velkoz",
-      "name": "Vel'Koz",
-      "role": "support",
-      "winRate": 48.82,
-      "pickRate": 3.19,
-      "banRate": 3.07,
-      "tier": "C"
-    },
-    {
-      "championId": "Shyvana",
-      "name": "Shyvana",
-      "role": "jungle",
-      "winRate": 48.78,
-      "pickRate": 5.15,
-      "banRate": 6.62,
-      "tier": "C"
-    },
-    {
-      "championId": "Gragas",
-      "name": "Gragas",
-      "role": "top",
-      "winRate": 48.66,
-      "pickRate": 2.35,
-      "banRate": 0.55,
-      "tier": "C"
-    },
-    {
-      "championId": "JarvanIV",
-      "name": "Jarvan IV",
-      "role": "jungle",
-      "winRate": 48.59,
-      "pickRate": 7.58,
-      "banRate": 2.2,
-      "tier": "C"
-    },
-    {
-      "championId": "Aphelios",
-      "name": "Aphelios",
-      "role": "bottom",
-      "winRate": 48.59,
-      "pickRate": 4.91,
-      "banRate": 1.44,
-      "tier": "C"
-    },
-    {
-      "championId": "Fizz",
-      "name": "Fizz",
-      "role": "mid",
-      "winRate": 48.59,
-      "pickRate": 4.45,
-      "banRate": 7.45,
-      "tier": "C"
-    },
-    {
-      "championId": "Tristana",
-      "name": "Tristana",
-      "role": "bottom",
-      "winRate": 48.58,
-      "pickRate": 5.74,
-      "banRate": 4.3,
-      "tier": "C"
-    },
-    {
-      "championId": "Zac",
-      "name": "Zac",
-      "role": "jungle",
-      "winRate": 48.56,
-      "pickRate": 2.61,
-      "banRate": 2.01,
-      "tier": "C"
-    },
-    {
-      "championId": "Gwen",
-      "name": "Gwen",
-      "role": "jungle",
-      "winRate": 48.55,
-      "pickRate": 1.73,
-      "banRate": 4.94,
-      "tier": "C"
-    },
-    {
-      "championId": "Sylas",
-      "name": "Sylas",
-      "role": "jungle",
-      "winRate": 48.53,
-      "pickRate": 4.27,
-      "banRate": 15.27,
-      "tier": "C"
-    },
-    {
-      "championId": "Akshan",
-      "name": "Akshan",
-      "role": "mid",
-      "winRate": 48.52,
-      "pickRate": 4.25,
-      "banRate": 5.03,
-      "tier": "C"
-    },
-    {
-      "championId": "Bard",
-      "name": "Bard",
-      "role": "support",
-      "winRate": 48.49,
-      "pickRate": 4.17,
-      "banRate": 1.24,
-      "tier": "C"
-    },
-    {
-      "championId": "Diana",
-      "name": "Diana",
-      "role": "jungle",
-      "winRate": 48.47,
-      "pickRate": 2.46,
-      "banRate": 2.25,
-      "tier": "C"
-    },
-    {
-      "championId": "Pantheon",
-      "name": "Pantheon",
-      "role": "support",
-      "winRate": 48.43,
-      "pickRate": 2.8,
-      "banRate": 3.24,
-      "tier": "C"
-    },
-    {
-      "championId": "Qiyana",
-      "name": "Qiyana",
-      "role": "mid",
-      "winRate": 48.39,
-      "pickRate": 1.56,
-      "banRate": 9,
-      "tier": "C"
-    },
-    {
-      "championId": "Chogath",
-      "name": "Cho'Gath",
-      "role": "jungle",
-      "winRate": 48.22,
-      "pickRate": 5.65,
-      "banRate": 10.33,
-      "tier": "C"
-    },
-    {
-      "championId": "Samira",
-      "name": "Samira",
-      "role": "bottom",
-      "winRate": 48.13,
-      "pickRate": 4.02,
-      "banRate": 2.9,
-      "tier": "C"
-    },
-    {
-      "championId": "Kaisa",
-      "name": "Kai'Sa",
-      "role": "bottom",
-      "winRate": 48,
-      "pickRate": 12.54,
-      "banRate": 2.85,
-      "tier": "C"
-    },
-    {
-      "championId": "Sett",
-      "name": "Sett",
-      "role": "top",
-      "winRate": 47.98,
-      "pickRate": 5.29,
-      "banRate": 1.95,
-      "tier": "C"
-    },
-    {
-      "championId": "Volibear",
-      "name": "Volibear",
-      "role": "jungle",
-      "winRate": 47.97,
-      "pickRate": 1.55,
-      "banRate": 1.8,
-      "tier": "C"
-    },
-    {
-      "championId": "Talon",
-      "name": "Talon",
-      "role": "mid",
-      "winRate": 47.92,
-      "pickRate": 1.81,
-      "banRate": 6.61,
-      "tier": "C"
-    },
-    {
-      "championId": "Singed",
-      "name": "Singed",
-      "role": "top",
-      "winRate": 47.9,
-      "pickRate": 2.99,
-      "banRate": 1.24,
-      "tier": "C"
-    },
-    {
-      "championId": "Zoe",
-      "name": "Zoe",
-      "role": "mid",
-      "winRate": 47.88,
-      "pickRate": 3.25,
-      "banRate": 3.29,
-      "tier": "C"
-    },
-    {
-      "championId": "Nocturne",
-      "name": "Nocturne",
-      "role": "jungle",
-      "winRate": 47.84,
-      "pickRate": 3.49,
-      "banRate": 8.43,
-      "tier": "C"
-    },
-    {
-      "championId": "MasterYi",
-      "name": "Master Yi",
-      "role": "jungle",
-      "winRate": 47.81,
-      "pickRate": 4.31,
-      "banRate": 18.08,
-      "tier": "C"
-    },
-    {
-      "championId": "Warwick",
-      "name": "Warwick",
-      "role": "jungle",
-      "winRate": 47.75,
-      "pickRate": 2.79,
-      "banRate": 1.06,
-      "tier": "C"
-    },
-    {
-      "championId": "AurelionSol",
-      "name": "Aurelion Sol",
-      "role": "mid",
-      "winRate": 47.69,
-      "pickRate": 2.45,
-      "banRate": 1.09,
-      "tier": "C"
-    },
-    {
-      "championId": "Volibear",
-      "name": "Volibear",
-      "role": "top",
-      "winRate": 47.67,
-      "pickRate": 4.32,
-      "banRate": 1.8,
-      "tier": "C"
-    },
-    {
-      "championId": "Varus",
-      "name": "Varus",
-      "role": "bottom",
-      "winRate": 47.64,
-      "pickRate": 2.93,
-      "banRate": 0.38,
-      "tier": "C"
-    },
-    {
-      "championId": "Ezreal",
-      "name": "Ezreal",
-      "role": "mid",
-      "winRate": 47.62,
-      "pickRate": 3.96,
-      "banRate": 11.26,
-      "tier": "C"
-    },
-    {
-      "championId": "Milio",
-      "name": "Milio",
-      "role": "support",
-      "winRate": 47.52,
-      "pickRate": 5.58,
-      "banRate": 2.39,
-      "tier": "C"
-    },
-    {
-      "championId": "Swain",
-      "name": "Swain",
-      "role": "support",
-      "winRate": 47.41,
-      "pickRate": 3.39,
-      "banRate": 2.21,
-      "tier": "C"
-    },
-    {
-      "championId": "Teemo",
-      "name": "Teemo",
-      "role": "top",
-      "winRate": 47.4,
-      "pickRate": 3.87,
-      "banRate": 8.28,
-      "tier": "C"
-    },
-    {
-      "championId": "Viktor",
-      "name": "Viktor",
-      "role": "mid",
-      "winRate": 47.37,
-      "pickRate": 6.68,
-      "banRate": 8.47,
-      "tier": "C"
-    },
-    {
-      "championId": "Janna",
-      "name": "Janna",
-      "role": "support",
-      "winRate": 47.32,
-      "pickRate": 5.63,
-      "banRate": 1.76,
-      "tier": "C"
-    },
-    {
-      "championId": "Ziggs",
-      "name": "Ziggs",
-      "role": "bottom",
-      "winRate": 46.97,
-      "pickRate": 2.49,
-      "banRate": 1.17,
-      "tier": "C"
-    },
-    {
-      "championId": "Gangplank",
-      "name": "Gangplank",
-      "role": "top",
-      "winRate": 46.87,
-      "pickRate": 4.61,
-      "banRate": 4.76,
-      "tier": "C"
-    },
-    {
-      "championId": "Ryze",
-      "name": "Ryze",
-      "role": "mid",
-      "winRate": 46.81,
-      "pickRate": 2.36,
-      "banRate": 0.21,
-      "tier": "C"
-    },
-    {
-      "championId": "Lux",
-      "name": "Lux",
-      "role": "support",
-      "winRate": 46.71,
-      "pickRate": 5.92,
-      "banRate": 2.49,
-      "tier": "C"
-    },
-    {
-      "championId": "Lulu",
-      "name": "Lulu",
-      "role": "support",
-      "winRate": 46.66,
-      "pickRate": 8.83,
-      "banRate": 9.46,
-      "tier": "C"
-    },
-    {
-      "championId": "Rammus",
-      "name": "Rammus",
-      "role": "jungle",
-      "winRate": 46.36,
-      "pickRate": 1.38,
-      "banRate": 2.94,
-      "tier": "C"
-    },
-    {
-      "championId": "KSante",
-      "name": "K'Sante",
-      "role": "top",
-      "winRate": 46.33,
-      "pickRate": 3.25,
-      "banRate": 2.06,
-      "tier": "C"
-    },
-    {
-      "championId": "Sylas",
-      "name": "Sylas",
-      "role": "mid",
-      "winRate": 46.3,
-      "pickRate": 4.59,
-      "banRate": 15.27,
-      "tier": "C"
-    },
-    {
-      "championId": "Ivern",
-      "name": "Ivern",
-      "role": "jungle",
-      "winRate": 46.1,
-      "pickRate": 1.77,
-      "banRate": 0.94,
-      "tier": "C"
-    },
-    {
-      "championId": "Graves",
-      "name": "Graves",
-      "role": "jungle",
-      "winRate": 46.03,
-      "pickRate": 9.01,
-      "banRate": 16.7,
-      "tier": "D"
-    },
-    {
-      "championId": "Hecarim",
-      "name": "Hecarim",
-      "role": "jungle",
-      "winRate": 45.94,
-      "pickRate": 5.88,
-      "banRate": 9.35,
-      "tier": "D"
-    },
-    {
-      "championId": "Pantheon",
-      "name": "Pantheon",
-      "role": "top",
-      "winRate": 45.88,
-      "pickRate": 3.51,
-      "banRate": 3.24,
-      "tier": "D"
-    },
-    {
-      "championId": "TahmKench",
-      "name": "Tahm Kench",
-      "role": "support",
-      "winRate": 45.81,
-      "pickRate": 2.25,
-      "banRate": 2.54,
-      "tier": "D"
-    },
-    {
-      "championId": "Kled",
-      "name": "Kled",
-      "role": "top",
-      "winRate": 45.7,
-      "pickRate": 1.9,
-      "banRate": 0.79,
-      "tier": "D"
-    },
-    {
-      "championId": "Illaoi",
-      "name": "Illaoi",
-      "role": "top",
-      "winRate": 45.69,
-      "pickRate": 3.35,
-      "banRate": 7.5,
-      "tier": "D"
-    },
-    {
-      "championId": "Taliyah",
-      "name": "Taliyah",
-      "role": "mid",
-      "winRate": 45.65,
-      "pickRate": 2.31,
-      "banRate": 1.55,
-      "tier": "D"
-    },
-    {
-      "championId": "Ezreal",
-      "name": "Ezreal",
-      "role": "bottom",
-      "winRate": 45.32,
-      "pickRate": 12.48,
-      "banRate": 11.26,
-      "tier": "D"
-    },
-    {
-      "championId": "Mel",
-      "name": "Mel",
-      "role": "bottom",
-      "winRate": 45.32,
-      "pickRate": 1.75,
-      "banRate": 6.03,
-      "tier": "D"
-    },
-    {
-      "championId": "Seraphine",
-      "name": "Seraphine",
-      "role": "support",
-      "winRate": 45.17,
-      "pickRate": 6.12,
-      "banRate": 6.36,
-      "tier": "D"
-    },
-    {
-      "championId": "Vi",
-      "name": "Vi",
-      "role": "jungle",
-      "winRate": 45.17,
-      "pickRate": 3.64,
-      "banRate": 1.02,
-      "tier": "D"
-    },
-    {
-      "championId": "Vayne",
-      "name": "Vayne",
-      "role": "top",
-      "winRate": 45.16,
-      "pickRate": 1.95,
-      "banRate": 4.44,
-      "tier": "D"
-    },
-    {
-      "championId": "Orianna",
-      "name": "Orianna",
-      "role": "mid",
-      "winRate": 44.98,
-      "pickRate": 4.13,
-      "banRate": 0.68,
-      "tier": "D"
-    },
-    {
-      "championId": "Hwei",
-      "name": "Hwei",
-      "role": "mid",
-      "winRate": 44.95,
-      "pickRate": 3.61,
-      "banRate": 3.22,
-      "tier": "D"
-    },
-    {
-      "championId": "Kennen",
-      "name": "Kennen",
-      "role": "top",
-      "winRate": 44.92,
-      "pickRate": 2.35,
-      "banRate": 1.04,
-      "tier": "D"
-    },
-    {
-      "championId": "Rell",
-      "name": "Rell",
-      "role": "support",
-      "winRate": 44.83,
-      "pickRate": 3.64,
-      "banRate": 0.97,
-      "tier": "D"
-    },
-    {
-      "championId": "Karthus",
-      "name": "Karthus",
-      "role": "jungle",
-      "winRate": 44.7,
-      "pickRate": 1.66,
-      "banRate": 1.53,
-      "tier": "D"
-    },
-    {
-      "championId": "Swain",
-      "name": "Swain",
-      "role": "bottom",
-      "winRate": 44.68,
-      "pickRate": 1.77,
-      "banRate": 2.21,
-      "tier": "D"
-    },
-    {
-      "championId": "Naafiri",
-      "name": "Naafiri",
-      "role": "mid",
-      "winRate": 44.55,
-      "pickRate": 1.27,
-      "banRate": 7.7,
-      "tier": "D"
-    },
-    {
-      "championId": "Nilah",
-      "name": "Nilah",
-      "role": "bottom",
-      "winRate": 44,
-      "pickRate": 1.26,
-      "banRate": 1.26,
-      "tier": "D"
-    }
-  ]
-}
+[
+  {
+    "patch": "16.24",
+    "rank": "emerald+",
+    "region": "na",
+    "matches": 7951,
+    "minGames": 100,
+    "updatedAt": "2026-12-18T07:02:00.576Z",
+    "entries": [
+      {
+        "championId": "Riven",
+        "name": "Riven",
+        "role": "mid",
+        "games": 104,
+        "winRate": 64.42,
+        "pickRate": 1.31,
+        "banRate": 3.91,
+        "tier": "S"
+      },
+      {
+        "championId": "DrMundo",
+        "name": "Dr. Mundo",
+        "role": "jungle",
+        "games": 120,
+        "winRate": 60.83,
+        "pickRate": 1.51,
+        "banRate": 3.94,
+        "tier": "S"
+      },
+      {
+        "championId": "Nidalee",
+        "name": "Nidalee",
+        "role": "jungle",
+        "games": 133,
+        "winRate": 58.65,
+        "pickRate": 1.67,
+        "banRate": 0.38,
+        "tier": "S"
+      },
+      {
+        "championId": "Trundle",
+        "name": "Trundle",
+        "role": "top",
+        "games": 133,
+        "winRate": 57.89,
+        "pickRate": 1.67,
+        "banRate": 0.93,
+        "tier": "S"
+      },
+      {
+        "championId": "Belveth",
+        "name": "Bel'Veth",
+        "role": "jungle",
+        "games": 418,
+        "winRate": 57.66,
+        "pickRate": 5.26,
+        "banRate": 11.68,
+        "tier": "S"
+      },
+      {
+        "championId": "Skarner",
+        "name": "Skarner",
+        "role": "jungle",
+        "games": 103,
+        "winRate": 57.28,
+        "pickRate": 1.3,
+        "banRate": 0.13,
+        "tier": "S"
+      },
+      {
+        "championId": "Velkoz",
+        "name": "Vel'Koz",
+        "role": "bottom",
+        "games": 107,
+        "winRate": 57.01,
+        "pickRate": 1.35,
+        "banRate": 3.07,
+        "tier": "S"
+      },
+      {
+        "championId": "Irelia",
+        "name": "Irelia",
+        "role": "top",
+        "games": 253,
+        "winRate": 56.92,
+        "pickRate": 3.18,
+        "banRate": 10.26,
+        "tier": "S"
+      },
+      {
+        "championId": "RekSai",
+        "name": "Rek'Sai",
+        "role": "jungle",
+        "games": 132,
+        "winRate": 56.82,
+        "pickRate": 1.66,
+        "banRate": 0.73,
+        "tier": "S"
+      },
+      {
+        "championId": "Olaf",
+        "name": "Olaf",
+        "role": "top",
+        "games": 199,
+        "winRate": 56.78,
+        "pickRate": 2.5,
+        "banRate": 3.71,
+        "tier": "S"
+      },
+      {
+        "championId": "Sion",
+        "name": "Sion",
+        "role": "jungle",
+        "games": 638,
+        "winRate": 56.43,
+        "pickRate": 8.02,
+        "banRate": 8.12,
+        "tier": "S"
+      },
+      {
+        "championId": "Anivia",
+        "name": "Anivia",
+        "role": "mid",
+        "games": 187,
+        "winRate": 56.15,
+        "pickRate": 2.35,
+        "banRate": 3.32,
+        "tier": "S"
+      },
+      {
+        "championId": "Neeko",
+        "name": "Neeko",
+        "role": "support",
+        "games": 150,
+        "winRate": 56,
+        "pickRate": 1.89,
+        "banRate": 1.18,
+        "tier": "S"
+      },
+      {
+        "championId": "Naafiri",
+        "name": "Naafiri",
+        "role": "jungle",
+        "games": 241,
+        "winRate": 55.6,
+        "pickRate": 3.03,
+        "banRate": 7.71,
+        "tier": "S"
+      },
+      {
+        "championId": "Hwei",
+        "name": "Hwei",
+        "role": "bottom",
+        "games": 126,
+        "winRate": 55.56,
+        "pickRate": 1.58,
+        "banRate": 3.21,
+        "tier": "S"
+      },
+      {
+        "championId": "Diana",
+        "name": "Diana",
+        "role": "mid",
+        "games": 215,
+        "winRate": 55.35,
+        "pickRate": 2.7,
+        "banRate": 2.25,
+        "tier": "S"
+      },
+      {
+        "championId": "Viktor",
+        "name": "Viktor",
+        "role": "bottom",
+        "games": 107,
+        "winRate": 55.14,
+        "pickRate": 1.35,
+        "banRate": 8.48,
+        "tier": "S"
+      },
+      {
+        "championId": "Fiddlesticks",
+        "name": "Fiddlesticks",
+        "role": "jungle",
+        "games": 162,
+        "winRate": 54.94,
+        "pickRate": 2.04,
+        "banRate": 1.8,
+        "tier": "S"
+      },
+      {
+        "championId": "Brand",
+        "name": "Brand",
+        "role": "support",
+        "games": 162,
+        "winRate": 54.94,
+        "pickRate": 2.04,
+        "banRate": 2.52,
+        "tier": "S"
+      },
+      {
+        "championId": "Senna",
+        "name": "Senna",
+        "role": "support",
+        "games": 634,
+        "winRate": 54.73,
+        "pickRate": 7.97,
+        "banRate": 2.1,
+        "tier": "S"
+      },
+      {
+        "championId": "Akali",
+        "name": "Akali",
+        "role": "top",
+        "games": 192,
+        "winRate": 54.69,
+        "pickRate": 2.41,
+        "banRate": 20.49,
+        "tier": "S"
+      },
+      {
+        "championId": "Taric",
+        "name": "Taric",
+        "role": "support",
+        "games": 128,
+        "winRate": 54.69,
+        "pickRate": 1.61,
+        "banRate": 0.45,
+        "tier": "A"
+      },
+      {
+        "championId": "Nasus",
+        "name": "Nasus",
+        "role": "top",
+        "games": 262,
+        "winRate": 54.58,
+        "pickRate": 3.3,
+        "banRate": 6.73,
+        "tier": "A"
+      },
+      {
+        "championId": "Renata",
+        "name": "Renata Glasc",
+        "role": "support",
+        "games": 145,
+        "winRate": 54.48,
+        "pickRate": 1.82,
+        "banRate": 0.4,
+        "tier": "A"
+      },
+      {
+        "championId": "Alistar",
+        "name": "Alistar",
+        "role": "support",
+        "games": 533,
+        "winRate": 54.41,
+        "pickRate": 6.7,
+        "banRate": 4.67,
+        "tier": "A"
+      },
+      {
+        "championId": "Sivir",
+        "name": "Sivir",
+        "role": "bottom",
+        "games": 385,
+        "winRate": 54.29,
+        "pickRate": 4.84,
+        "banRate": 2.18,
+        "tier": "A"
+      },
+      {
+        "championId": "Kayle",
+        "name": "Kayle",
+        "role": "top",
+        "games": 203,
+        "winRate": 54.19,
+        "pickRate": 2.55,
+        "banRate": 2.21,
+        "tier": "A"
+      },
+      {
+        "championId": "Nunu",
+        "name": "Nunu & Willump",
+        "role": "jungle",
+        "games": 242,
+        "winRate": 54.13,
+        "pickRate": 3.04,
+        "banRate": 1.5,
+        "tier": "A"
+      },
+      {
+        "championId": "Galio",
+        "name": "Galio",
+        "role": "support",
+        "games": 139,
+        "winRate": 53.96,
+        "pickRate": 1.75,
+        "banRate": 3.5,
+        "tier": "A"
+      },
+      {
+        "championId": "KogMaw",
+        "name": "Kog'Maw",
+        "role": "bottom",
+        "games": 243,
+        "winRate": 53.5,
+        "pickRate": 3.06,
+        "banRate": 1.07,
+        "tier": "A"
+      },
+      {
+        "championId": "Zyra",
+        "name": "Zyra",
+        "role": "jungle",
+        "games": 146,
+        "winRate": 53.42,
+        "pickRate": 1.84,
+        "banRate": 4.83,
+        "tier": "A"
+      },
+      {
+        "championId": "Rumble",
+        "name": "Rumble",
+        "role": "top",
+        "games": 118,
+        "winRate": 53.39,
+        "pickRate": 1.48,
+        "banRate": 0.34,
+        "tier": "A"
+      },
+      {
+        "championId": "Darius",
+        "name": "Darius",
+        "role": "jungle",
+        "games": 128,
+        "winRate": 53.13,
+        "pickRate": 1.61,
+        "banRate": 12.58,
+        "tier": "A"
+      },
+      {
+        "championId": "Poppy",
+        "name": "Poppy",
+        "role": "support",
+        "games": 147,
+        "winRate": 53.06,
+        "pickRate": 1.85,
+        "banRate": 2.84,
+        "tier": "A"
+      },
+      {
+        "championId": "Gwen",
+        "name": "Gwen",
+        "role": "top",
+        "games": 234,
+        "winRate": 52.99,
+        "pickRate": 2.94,
+        "banRate": 4.93,
+        "tier": "A"
+      },
+      {
+        "championId": "TahmKench",
+        "name": "Tahm Kench",
+        "role": "top",
+        "games": 108,
+        "winRate": 52.78,
+        "pickRate": 1.36,
+        "banRate": 2.54,
+        "tier": "A"
+      },
+      {
+        "championId": "XinZhao",
+        "name": "Xin Zhao",
+        "role": "jungle",
+        "games": 146,
+        "winRate": 52.74,
+        "pickRate": 1.84,
+        "banRate": 0.52,
+        "tier": "A"
+      },
+      {
+        "championId": "Taliyah",
+        "name": "Taliyah",
+        "role": "jungle",
+        "games": 152,
+        "winRate": 52.63,
+        "pickRate": 1.91,
+        "banRate": 1.55,
+        "tier": "A"
+      },
+      {
+        "championId": "Yasuo",
+        "name": "Yasuo",
+        "role": "mid",
+        "games": 650,
+        "winRate": 52.62,
+        "pickRate": 8.18,
+        "banRate": 34.05,
+        "tier": "A"
+      },
+      {
+        "championId": "Gnar",
+        "name": "Gnar",
+        "role": "top",
+        "games": 253,
+        "winRate": 52.57,
+        "pickRate": 3.18,
+        "banRate": 1.02,
+        "tier": "A"
+      },
+      {
+        "championId": "Locke",
+        "name": "Locke",
+        "role": "mid",
+        "games": 314,
+        "winRate": 52.55,
+        "pickRate": 3.95,
+        "banRate": 15,
+        "tier": "A"
+      },
+      {
+        "championId": "Jinx",
+        "name": "Jinx",
+        "role": "bottom",
+        "games": 791,
+        "winRate": 52.47,
+        "pickRate": 9.95,
+        "banRate": 5.4,
+        "tier": "A"
+      },
+      {
+        "championId": "Morgana",
+        "name": "Morgana",
+        "role": "support",
+        "games": 288,
+        "winRate": 52.43,
+        "pickRate": 3.62,
+        "banRate": 13.46,
+        "tier": "A"
+      },
+      {
+        "championId": "Zilean",
+        "name": "Zilean",
+        "role": "support",
+        "games": 256,
+        "winRate": 52.34,
+        "pickRate": 3.22,
+        "banRate": 3.61,
+        "tier": "A"
+      },
+      {
+        "championId": "Shen",
+        "name": "Shen",
+        "role": "top",
+        "games": 308,
+        "winRate": 52.27,
+        "pickRate": 3.87,
+        "banRate": 1.17,
+        "tier": "A"
+      },
+      {
+        "championId": "Blitzcrank",
+        "name": "Blitzcrank",
+        "role": "support",
+        "games": 711,
+        "winRate": 52.18,
+        "pickRate": 8.94,
+        "banRate": 22.95,
+        "tier": "A"
+      },
+      {
+        "championId": "Sejuani",
+        "name": "Sejuani",
+        "role": "jungle",
+        "games": 140,
+        "winRate": 52.14,
+        "pickRate": 1.76,
+        "banRate": 0.19,
+        "tier": "A"
+      },
+      {
+        "championId": "Nami",
+        "name": "Nami",
+        "role": "support",
+        "games": 1221,
+        "winRate": 51.92,
+        "pickRate": 15.36,
+        "banRate": 1.79,
+        "tier": "A"
+      },
+      {
+        "championId": "Leblanc",
+        "name": "LeBlanc",
+        "role": "mid",
+        "games": 312,
+        "winRate": 51.92,
+        "pickRate": 3.92,
+        "banRate": 12.43,
+        "tier": "A"
+      },
+      {
+        "championId": "Xerath",
+        "name": "Xerath",
+        "role": "support",
+        "games": 160,
+        "winRate": 51.88,
+        "pickRate": 2.01,
+        "banRate": 4.24,
+        "tier": "A"
+      },
+      {
+        "championId": "Garen",
+        "name": "Garen",
+        "role": "top",
+        "games": 777,
+        "winRate": 51.87,
+        "pickRate": 9.77,
+        "banRate": 7.52,
+        "tier": "A"
+      },
+      {
+        "championId": "Ekko",
+        "name": "Ekko",
+        "role": "mid",
+        "games": 565,
+        "winRate": 51.86,
+        "pickRate": 7.11,
+        "banRate": 10.24,
+        "tier": "A"
+      },
+      {
+        "championId": "Chogath",
+        "name": "Cho'Gath",
+        "role": "top",
+        "games": 280,
+        "winRate": 51.79,
+        "pickRate": 3.52,
+        "banRate": 10.34,
+        "tier": "A"
+      },
+      {
+        "championId": "Yorick",
+        "name": "Yorick",
+        "role": "top",
+        "games": 280,
+        "winRate": 51.79,
+        "pickRate": 3.52,
+        "banRate": 6.64,
+        "tier": "A"
+      },
+      {
+        "championId": "Amumu",
+        "name": "Amumu",
+        "role": "jungle",
+        "games": 197,
+        "winRate": 51.78,
+        "pickRate": 2.48,
+        "banRate": 1.26,
+        "tier": "A"
+      },
+      {
+        "championId": "Sion",
+        "name": "Sion",
+        "role": "top",
+        "games": 286,
+        "winRate": 51.75,
+        "pickRate": 3.6,
+        "banRate": 8.12,
+        "tier": "A"
+      },
+      {
+        "championId": "Smolder",
+        "name": "Smolder",
+        "role": "bottom",
+        "games": 692,
+        "winRate": 51.73,
+        "pickRate": 8.7,
+        "banRate": 3.46,
+        "tier": "A"
+      },
+      {
+        "championId": "Zed",
+        "name": "Zed",
+        "role": "mid",
+        "games": 466,
+        "winRate": 51.72,
+        "pickRate": 5.86,
+        "banRate": 16.53,
+        "tier": "A"
+      },
+      {
+        "championId": "TwistedFate",
+        "name": "Twisted Fate",
+        "role": "mid",
+        "games": 435,
+        "winRate": 51.72,
+        "pickRate": 5.47,
+        "banRate": 0.75,
+        "tier": "A"
+      },
+      {
+        "championId": "Tryndamere",
+        "name": "Tryndamere",
+        "role": "top",
+        "games": 261,
+        "winRate": 51.72,
+        "pickRate": 3.28,
+        "banRate": 5.13,
+        "tier": "A"
+      },
+      {
+        "championId": "Yone",
+        "name": "Yone",
+        "role": "top",
+        "games": 459,
+        "winRate": 51.63,
+        "pickRate": 5.77,
+        "banRate": 18.89,
+        "tier": "A"
+      },
+      {
+        "championId": "DrMundo",
+        "name": "Dr. Mundo",
+        "role": "top",
+        "games": 341,
+        "winRate": 51.61,
+        "pickRate": 4.29,
+        "banRate": 3.94,
+        "tier": "A"
+      },
+      {
+        "championId": "Annie",
+        "name": "Annie",
+        "role": "mid",
+        "games": 248,
+        "winRate": 51.61,
+        "pickRate": 3.12,
+        "banRate": 1.26,
+        "tier": "B"
+      },
+      {
+        "championId": "Braum",
+        "name": "Braum",
+        "role": "support",
+        "games": 380,
+        "winRate": 51.58,
+        "pickRate": 4.78,
+        "banRate": 6.83,
+        "tier": "B"
+      },
+      {
+        "championId": "Soraka",
+        "name": "Soraka",
+        "role": "support",
+        "games": 413,
+        "winRate": 51.57,
+        "pickRate": 5.19,
+        "banRate": 2.73,
+        "tier": "B"
+      },
+      {
+        "championId": "Aurora",
+        "name": "Aurora",
+        "role": "mid",
+        "games": 254,
+        "winRate": 51.57,
+        "pickRate": 3.19,
+        "banRate": 1.87,
+        "tier": "B"
+      },
+      {
+        "championId": "Twitch",
+        "name": "Twitch",
+        "role": "bottom",
+        "games": 583,
+        "winRate": 51.46,
+        "pickRate": 7.33,
+        "banRate": 13.08,
+        "tier": "B"
+      },
+      {
+        "championId": "Draven",
+        "name": "Draven",
+        "role": "bottom",
+        "games": 410,
+        "winRate": 51.46,
+        "pickRate": 5.16,
+        "banRate": 17.05,
+        "tier": "B"
+      },
+      {
+        "championId": "Thresh",
+        "name": "Thresh",
+        "role": "support",
+        "games": 935,
+        "winRate": 51.34,
+        "pickRate": 11.76,
+        "banRate": 9.9,
+        "tier": "B"
+      },
+      {
+        "championId": "Yuumi",
+        "name": "Yuumi",
+        "role": "support",
+        "games": 505,
+        "winRate": 51.29,
+        "pickRate": 6.35,
+        "banRate": 6.01,
+        "tier": "B"
+      },
+      {
+        "championId": "Kindred",
+        "name": "Kindred",
+        "role": "jungle",
+        "games": 328,
+        "winRate": 51.22,
+        "pickRate": 4.13,
+        "banRate": 3.91,
+        "tier": "B"
+      },
+      {
+        "championId": "Corki",
+        "name": "Corki",
+        "role": "bottom",
+        "games": 559,
+        "winRate": 51.16,
+        "pickRate": 7.03,
+        "banRate": 1.8,
+        "tier": "B"
+      },
+      {
+        "championId": "Syndra",
+        "name": "Syndra",
+        "role": "mid",
+        "games": 481,
+        "winRate": 51.14,
+        "pickRate": 6.05,
+        "banRate": 9.76,
+        "tier": "B"
+      },
+      {
+        "championId": "Lucian",
+        "name": "Lucian",
+        "role": "bottom",
+        "games": 542,
+        "winRate": 51.11,
+        "pickRate": 6.82,
+        "banRate": 1.8,
+        "tier": "B"
+      },
+      {
+        "championId": "Kalista",
+        "name": "Kalista",
+        "role": "bottom",
+        "games": 180,
+        "winRate": 51.11,
+        "pickRate": 2.26,
+        "banRate": 0.89,
+        "tier": "B"
+      },
+      {
+        "championId": "Yasuo",
+        "name": "Yasuo",
+        "role": "top",
+        "games": 188,
+        "winRate": 51.06,
+        "pickRate": 2.36,
+        "banRate": 34.05,
+        "tier": "B"
+      },
+      {
+        "championId": "Katarina",
+        "name": "Katarina",
+        "role": "mid",
+        "games": 447,
+        "winRate": 51.01,
+        "pickRate": 5.62,
+        "banRate": 9.78,
+        "tier": "B"
+      },
+      {
+        "championId": "Xerath",
+        "name": "Xerath",
+        "role": "mid",
+        "games": 304,
+        "winRate": 50.99,
+        "pickRate": 3.82,
+        "banRate": 4.24,
+        "tier": "B"
+      },
+      {
+        "championId": "Darius",
+        "name": "Darius",
+        "role": "top",
+        "games": 628,
+        "winRate": 50.96,
+        "pickRate": 7.9,
+        "banRate": 12.58,
+        "tier": "B"
+      },
+      {
+        "championId": "Yasuo",
+        "name": "Yasuo",
+        "role": "bottom",
+        "games": 189,
+        "winRate": 50.79,
+        "pickRate": 2.38,
+        "banRate": 34.05,
+        "tier": "B"
+      },
+      {
+        "championId": "Kassadin",
+        "name": "Kassadin",
+        "role": "mid",
+        "games": 266,
+        "winRate": 50.75,
+        "pickRate": 3.35,
+        "banRate": 2.44,
+        "tier": "B"
+      },
+      {
+        "championId": "Jhin",
+        "name": "Jhin",
+        "role": "bottom",
+        "games": 1457,
+        "winRate": 50.72,
+        "pickRate": 18.32,
+        "banRate": 3.24,
+        "tier": "B"
+      },
+      {
+        "championId": "Ashe",
+        "name": "Ashe",
+        "role": "bottom",
+        "games": 442,
+        "winRate": 50.68,
+        "pickRate": 5.56,
+        "banRate": 1.65,
+        "tier": "B"
+      },
+      {
+        "championId": "Elise",
+        "name": "Elise",
+        "role": "jungle",
+        "games": 225,
+        "winRate": 50.67,
+        "pickRate": 2.83,
+        "banRate": 1.81,
+        "tier": "B"
+      },
+      {
+        "championId": "Udyr",
+        "name": "Udyr",
+        "role": "jungle",
+        "games": 223,
+        "winRate": 50.67,
+        "pickRate": 2.8,
+        "banRate": 1.95,
+        "tier": "B"
+      },
+      {
+        "championId": "Galio",
+        "name": "Galio",
+        "role": "mid",
+        "games": 403,
+        "winRate": 50.62,
+        "pickRate": 5.07,
+        "banRate": 3.5,
+        "tier": "B"
+      },
+      {
+        "championId": "Sona",
+        "name": "Sona",
+        "role": "support",
+        "games": 512,
+        "winRate": 50.59,
+        "pickRate": 6.44,
+        "banRate": 1.04,
+        "tier": "B"
+      },
+      {
+        "championId": "Zeri",
+        "name": "Zeri",
+        "role": "bottom",
+        "games": 512,
+        "winRate": 50.59,
+        "pickRate": 6.44,
+        "banRate": 2.33,
+        "tier": "B"
+      },
+      {
+        "championId": "Vladimir",
+        "name": "Vladimir",
+        "role": "mid",
+        "games": 378,
+        "winRate": 50.53,
+        "pickRate": 4.75,
+        "banRate": 6.21,
+        "tier": "B"
+      },
+      {
+        "championId": "Qiyana",
+        "name": "Qiyana",
+        "role": "jungle",
+        "games": 287,
+        "winRate": 50.52,
+        "pickRate": 3.61,
+        "banRate": 8.98,
+        "tier": "B"
+      },
+      {
+        "championId": "Zaahen",
+        "name": "Zaahen",
+        "role": "top",
+        "games": 274,
+        "winRate": 50.36,
+        "pickRate": 3.45,
+        "banRate": 2.02,
+        "tier": "B"
+      },
+      {
+        "championId": "Malphite",
+        "name": "Malphite",
+        "role": "top",
+        "games": 481,
+        "winRate": 50.31,
+        "pickRate": 6.05,
+        "banRate": 19.37,
+        "tier": "B"
+      },
+      {
+        "championId": "Yone",
+        "name": "Yone",
+        "role": "mid",
+        "games": 660,
+        "winRate": 50.3,
+        "pickRate": 8.3,
+        "banRate": 18.89,
+        "tier": "B"
+      },
+      {
+        "championId": "Fiora",
+        "name": "Fiora",
+        "role": "top",
+        "games": 356,
+        "winRate": 50.28,
+        "pickRate": 4.48,
+        "banRate": 7.11,
+        "tier": "B"
+      },
+      {
+        "championId": "MissFortune",
+        "name": "Miss Fortune",
+        "role": "bottom",
+        "games": 538,
+        "winRate": 50.19,
+        "pickRate": 6.77,
+        "banRate": 0.89,
+        "tier": "B"
+      },
+      {
+        "championId": "Rakan",
+        "name": "Rakan",
+        "role": "support",
+        "games": 285,
+        "winRate": 50.18,
+        "pickRate": 3.58,
+        "banRate": 0.24,
+        "tier": "B"
+      },
+      {
+        "championId": "Riven",
+        "name": "Riven",
+        "role": "top",
+        "games": 291,
+        "winRate": 50.17,
+        "pickRate": 3.66,
+        "banRate": 3.91,
+        "tier": "B"
+      },
+      {
+        "championId": "Talon",
+        "name": "Talon",
+        "role": "jungle",
+        "games": 351,
+        "winRate": 50.14,
+        "pickRate": 4.41,
+        "banRate": 6.62,
+        "tier": "B"
+      },
+      {
+        "championId": "Briar",
+        "name": "Briar",
+        "role": "jungle",
+        "games": 379,
+        "winRate": 50.13,
+        "pickRate": 4.77,
+        "banRate": 10.12,
+        "tier": "B"
+      },
+      {
+        "championId": "Renekton",
+        "name": "Renekton",
+        "role": "top",
+        "games": 461,
+        "winRate": 50.11,
+        "pickRate": 5.8,
+        "banRate": 5.72,
+        "tier": "B"
+      },
+      {
+        "championId": "Xayah",
+        "name": "Xayah",
+        "role": "bottom",
+        "games": 537,
+        "winRate": 50.09,
+        "pickRate": 6.75,
+        "banRate": 2.52,
+        "tier": "B"
+      },
+      {
+        "championId": "Nautilus",
+        "name": "Nautilus",
+        "role": "support",
+        "games": 749,
+        "winRate": 50.07,
+        "pickRate": 9.42,
+        "banRate": 14.51,
+        "tier": "B"
+      },
+      {
+        "championId": "Jax",
+        "name": "Jax",
+        "role": "top",
+        "games": 468,
+        "winRate": 50,
+        "pickRate": 5.89,
+        "banRate": 11.58,
+        "tier": "B"
+      },
+      {
+        "championId": "Ornn",
+        "name": "Ornn",
+        "role": "top",
+        "games": 310,
+        "winRate": 50,
+        "pickRate": 3.9,
+        "banRate": 0.54,
+        "tier": "B"
+      },
+      {
+        "championId": "Lissandra",
+        "name": "Lissandra",
+        "role": "mid",
+        "games": 300,
+        "winRate": 50,
+        "pickRate": 3.77,
+        "banRate": 3.07,
+        "tier": "B"
+      },
+      {
+        "championId": "Veigar",
+        "name": "Veigar",
+        "role": "mid",
+        "games": 274,
+        "winRate": 50,
+        "pickRate": 3.45,
+        "banRate": 1.03,
+        "tier": "B"
+      },
+      {
+        "championId": "Zyra",
+        "name": "Zyra",
+        "role": "support",
+        "games": 248,
+        "winRate": 50,
+        "pickRate": 3.12,
+        "banRate": 4.83,
+        "tier": "B"
+      },
+      {
+        "championId": "Velkoz",
+        "name": "Vel'Koz",
+        "role": "mid",
+        "games": 110,
+        "winRate": 50,
+        "pickRate": 1.38,
+        "banRate": 3.07,
+        "tier": "B"
+      },
+      {
+        "championId": "Viego",
+        "name": "Viego",
+        "role": "jungle",
+        "games": 575,
+        "winRate": 49.91,
+        "pickRate": 7.23,
+        "banRate": 6.04,
+        "tier": "B"
+      },
+      {
+        "championId": "Yunara",
+        "name": "Yunara",
+        "role": "bottom",
+        "games": 810,
+        "winRate": 49.88,
+        "pickRate": 10.19,
+        "banRate": 4.8,
+        "tier": "B"
+      },
+      {
+        "championId": "Ambessa",
+        "name": "Ambessa",
+        "role": "top",
+        "games": 323,
+        "winRate": 49.85,
+        "pickRate": 4.06,
+        "banRate": 5.07,
+        "tier": "B"
+      },
+      {
+        "championId": "Lillia",
+        "name": "Lillia",
+        "role": "jungle",
+        "games": 484,
+        "winRate": 49.79,
+        "pickRate": 6.09,
+        "banRate": 10.9,
+        "tier": "B"
+      },
+      {
+        "championId": "Aatrox",
+        "name": "Aatrox",
+        "role": "top",
+        "games": 466,
+        "winRate": 49.79,
+        "pickRate": 5.86,
+        "banRate": 6.87,
+        "tier": "B"
+      },
+      {
+        "championId": "Leona",
+        "name": "Leona",
+        "role": "support",
+        "games": 617,
+        "winRate": 49.76,
+        "pickRate": 7.76,
+        "banRate": 10.64,
+        "tier": "B"
+      },
+      {
+        "championId": "Maokai",
+        "name": "Maokai",
+        "role": "support",
+        "games": 177,
+        "winRate": 49.72,
+        "pickRate": 2.23,
+        "banRate": 0.24,
+        "tier": "B"
+      },
+      {
+        "championId": "Ekko",
+        "name": "Ekko",
+        "role": "jungle",
+        "games": 340,
+        "winRate": 49.71,
+        "pickRate": 4.28,
+        "banRate": 10.24,
+        "tier": "B"
+      },
+      {
+        "championId": "Mordekaiser",
+        "name": "Mordekaiser",
+        "role": "top",
+        "games": 477,
+        "winRate": 49.69,
+        "pickRate": 6,
+        "banRate": 8.26,
+        "tier": "B"
+      },
+      {
+        "championId": "Jayce",
+        "name": "Jayce",
+        "role": "top",
+        "games": 260,
+        "winRate": 49.62,
+        "pickRate": 3.27,
+        "banRate": 6.79,
+        "tier": "B"
+      },
+      {
+        "championId": "MonkeyKing",
+        "name": "Wukong",
+        "role": "jungle",
+        "games": 379,
+        "winRate": 49.6,
+        "pickRate": 4.77,
+        "banRate": 5.89,
+        "tier": "B"
+      },
+      {
+        "championId": "Kayn",
+        "name": "Kayn",
+        "role": "jungle",
+        "games": 466,
+        "winRate": 49.57,
+        "pickRate": 5.86,
+        "banRate": 5.27,
+        "tier": "B"
+      },
+      {
+        "championId": "Ahri",
+        "name": "Ahri",
+        "role": "mid",
+        "games": 831,
+        "winRate": 49.46,
+        "pickRate": 10.45,
+        "banRate": 5.97,
+        "tier": "B"
+      },
+      {
+        "championId": "Pyke",
+        "name": "Pyke",
+        "role": "support",
+        "games": 435,
+        "winRate": 49.43,
+        "pickRate": 5.47,
+        "banRate": 25.24,
+        "tier": "B"
+      },
+      {
+        "championId": "Azir",
+        "name": "Azir",
+        "role": "mid",
+        "games": 170,
+        "winRate": 49.41,
+        "pickRate": 2.14,
+        "banRate": 0.69,
+        "tier": "B"
+      },
+      {
+        "championId": "Irelia",
+        "name": "Irelia",
+        "role": "mid",
+        "games": 162,
+        "winRate": 49.38,
+        "pickRate": 2.04,
+        "banRate": 10.26,
+        "tier": "B"
+      },
+      {
+        "championId": "Akali",
+        "name": "Akali",
+        "role": "mid",
+        "games": 472,
+        "winRate": 49.36,
+        "pickRate": 5.94,
+        "banRate": 20.49,
+        "tier": "B"
+      },
+      {
+        "championId": "Malzahar",
+        "name": "Malzahar",
+        "role": "mid",
+        "games": 379,
+        "winRate": 49.34,
+        "pickRate": 4.77,
+        "banRate": 7.67,
+        "tier": "B"
+      },
+      {
+        "championId": "Karma",
+        "name": "Karma",
+        "role": "support",
+        "games": 440,
+        "winRate": 49.32,
+        "pickRate": 5.53,
+        "banRate": 2.58,
+        "tier": "B"
+      },
+      {
+        "championId": "Urgot",
+        "name": "Urgot",
+        "role": "top",
+        "games": 264,
+        "winRate": 49.24,
+        "pickRate": 3.32,
+        "banRate": 1.37,
+        "tier": "B"
+      },
+      {
+        "championId": "Evelynn",
+        "name": "Evelynn",
+        "role": "jungle",
+        "games": 224,
+        "winRate": 49.11,
+        "pickRate": 2.82,
+        "banRate": 3.02,
+        "tier": "B"
+      },
+      {
+        "championId": "Lux",
+        "name": "Lux",
+        "role": "mid",
+        "games": 277,
+        "winRate": 49.1,
+        "pickRate": 3.48,
+        "banRate": 2.49,
+        "tier": "B"
+      },
+      {
+        "championId": "Mel",
+        "name": "Mel",
+        "role": "mid",
+        "games": 157,
+        "winRate": 49.04,
+        "pickRate": 1.97,
+        "banRate": 6.04,
+        "tier": "B"
+      },
+      {
+        "championId": "Vex",
+        "name": "Vex",
+        "role": "mid",
+        "games": 206,
+        "winRate": 49.03,
+        "pickRate": 2.59,
+        "banRate": 3.75,
+        "tier": "B"
+      },
+      {
+        "championId": "Caitlyn",
+        "name": "Caitlyn",
+        "role": "bottom",
+        "games": 735,
+        "winRate": 48.98,
+        "pickRate": 9.24,
+        "banRate": 15.57,
+        "tier": "B"
+      },
+      {
+        "championId": "Shaco",
+        "name": "Shaco",
+        "role": "jungle",
+        "games": 343,
+        "winRate": 48.98,
+        "pickRate": 4.31,
+        "banRate": 15.26,
+        "tier": "C"
+      },
+      {
+        "championId": "LeeSin",
+        "name": "Lee Sin",
+        "role": "jungle",
+        "games": 484,
+        "winRate": 48.97,
+        "pickRate": 6.09,
+        "banRate": 3.89,
+        "tier": "C"
+      },
+      {
+        "championId": "Zaahen",
+        "name": "Zaahen",
+        "role": "jungle",
+        "games": 145,
+        "winRate": 48.97,
+        "pickRate": 1.82,
+        "banRate": 2.02,
+        "tier": "C"
+      },
+      {
+        "championId": "Khazix",
+        "name": "Kha'Zix",
+        "role": "jungle",
+        "games": 462,
+        "winRate": 48.92,
+        "pickRate": 5.81,
+        "banRate": 4.15,
+        "tier": "C"
+      },
+      {
+        "championId": "Vayne",
+        "name": "Vayne",
+        "role": "bottom",
+        "games": 458,
+        "winRate": 48.91,
+        "pickRate": 5.76,
+        "banRate": 4.44,
+        "tier": "C"
+      },
+      {
+        "championId": "Jayce",
+        "name": "Jayce",
+        "role": "jungle",
+        "games": 225,
+        "winRate": 48.89,
+        "pickRate": 2.83,
+        "banRate": 6.79,
+        "tier": "C"
+      },
+      {
+        "championId": "Rengar",
+        "name": "Rengar",
+        "role": "jungle",
+        "games": 469,
+        "winRate": 48.83,
+        "pickRate": 5.9,
+        "banRate": 14.22,
+        "tier": "C"
+      },
+      {
+        "championId": "Camille",
+        "name": "Camille",
+        "role": "top",
+        "games": 426,
+        "winRate": 48.83,
+        "pickRate": 5.36,
+        "banRate": 2.88,
+        "tier": "C"
+      },
+      {
+        "championId": "Shyvana",
+        "name": "Shyvana",
+        "role": "jungle",
+        "games": 410,
+        "winRate": 48.78,
+        "pickRate": 5.16,
+        "banRate": 6.62,
+        "tier": "C"
+      },
+      {
+        "championId": "Gragas",
+        "name": "Gragas",
+        "role": "top",
+        "games": 187,
+        "winRate": 48.66,
+        "pickRate": 2.35,
+        "banRate": 0.55,
+        "tier": "C"
+      },
+      {
+        "championId": "Velkoz",
+        "name": "Vel'Koz",
+        "role": "support",
+        "games": 253,
+        "winRate": 48.62,
+        "pickRate": 3.18,
+        "banRate": 3.07,
+        "tier": "C"
+      },
+      {
+        "championId": "JarvanIV",
+        "name": "Jarvan IV",
+        "role": "jungle",
+        "games": 603,
+        "winRate": 48.59,
+        "pickRate": 7.58,
+        "banRate": 2.2,
+        "tier": "C"
+      },
+      {
+        "championId": "Aphelios",
+        "name": "Aphelios",
+        "role": "bottom",
+        "games": 391,
+        "winRate": 48.59,
+        "pickRate": 4.92,
+        "banRate": 1.45,
+        "tier": "C"
+      },
+      {
+        "championId": "Fizz",
+        "name": "Fizz",
+        "role": "mid",
+        "games": 354,
+        "winRate": 48.59,
+        "pickRate": 4.45,
+        "banRate": 7.43,
+        "tier": "C"
+      },
+      {
+        "championId": "Tristana",
+        "name": "Tristana",
+        "role": "bottom",
+        "games": 457,
+        "winRate": 48.58,
+        "pickRate": 5.75,
+        "banRate": 4.29,
+        "tier": "C"
+      },
+      {
+        "championId": "Zac",
+        "name": "Zac",
+        "role": "jungle",
+        "games": 208,
+        "winRate": 48.56,
+        "pickRate": 2.62,
+        "banRate": 2.01,
+        "tier": "C"
+      },
+      {
+        "championId": "Sylas",
+        "name": "Sylas",
+        "role": "jungle",
+        "games": 340,
+        "winRate": 48.53,
+        "pickRate": 4.28,
+        "banRate": 15.27,
+        "tier": "C"
+      },
+      {
+        "championId": "Gwen",
+        "name": "Gwen",
+        "role": "jungle",
+        "games": 136,
+        "winRate": 48.53,
+        "pickRate": 1.71,
+        "banRate": 4.93,
+        "tier": "C"
+      },
+      {
+        "championId": "Akshan",
+        "name": "Akshan",
+        "role": "mid",
+        "games": 338,
+        "winRate": 48.52,
+        "pickRate": 4.25,
+        "banRate": 5.03,
+        "tier": "C"
+      },
+      {
+        "championId": "Bard",
+        "name": "Bard",
+        "role": "support",
+        "games": 332,
+        "winRate": 48.49,
+        "pickRate": 4.18,
+        "banRate": 1.25,
+        "tier": "C"
+      },
+      {
+        "championId": "Diana",
+        "name": "Diana",
+        "role": "jungle",
+        "games": 196,
+        "winRate": 48.47,
+        "pickRate": 2.47,
+        "banRate": 2.25,
+        "tier": "C"
+      },
+      {
+        "championId": "Pantheon",
+        "name": "Pantheon",
+        "role": "support",
+        "games": 223,
+        "winRate": 48.43,
+        "pickRate": 2.8,
+        "banRate": 3.24,
+        "tier": "C"
+      },
+      {
+        "championId": "Qiyana",
+        "name": "Qiyana",
+        "role": "mid",
+        "games": 124,
+        "winRate": 48.39,
+        "pickRate": 1.56,
+        "banRate": 8.98,
+        "tier": "C"
+      },
+      {
+        "championId": "Samira",
+        "name": "Samira",
+        "role": "bottom",
+        "games": 320,
+        "winRate": 48.13,
+        "pickRate": 4.02,
+        "banRate": 2.91,
+        "tier": "C"
+      },
+      {
+        "championId": "Chogath",
+        "name": "Cho'Gath",
+        "role": "jungle",
+        "games": 449,
+        "winRate": 48.11,
+        "pickRate": 5.65,
+        "banRate": 10.34,
+        "tier": "C"
+      },
+      {
+        "championId": "Kaisa",
+        "name": "Kai'Sa",
+        "role": "bottom",
+        "games": 997,
+        "winRate": 48.04,
+        "pickRate": 12.54,
+        "banRate": 2.85,
+        "tier": "C"
+      },
+      {
+        "championId": "Volibear",
+        "name": "Volibear",
+        "role": "jungle",
+        "games": 123,
+        "winRate": 47.97,
+        "pickRate": 1.55,
+        "banRate": 1.76,
+        "tier": "C"
+      },
+      {
+        "championId": "Warwick",
+        "name": "Warwick",
+        "role": "jungle",
+        "games": 221,
+        "winRate": 47.96,
+        "pickRate": 2.78,
+        "banRate": 1.06,
+        "tier": "C"
+      },
+      {
+        "championId": "Talon",
+        "name": "Talon",
+        "role": "mid",
+        "games": 144,
+        "winRate": 47.92,
+        "pickRate": 1.81,
+        "banRate": 6.62,
+        "tier": "C"
+      },
+      {
+        "championId": "Singed",
+        "name": "Singed",
+        "role": "top",
+        "games": 238,
+        "winRate": 47.9,
+        "pickRate": 2.99,
+        "banRate": 1.25,
+        "tier": "C"
+      },
+      {
+        "championId": "Zoe",
+        "name": "Zoe",
+        "role": "mid",
+        "games": 259,
+        "winRate": 47.88,
+        "pickRate": 3.26,
+        "banRate": 3.3,
+        "tier": "C"
+      },
+      {
+        "championId": "Sett",
+        "name": "Sett",
+        "role": "top",
+        "games": 420,
+        "winRate": 47.86,
+        "pickRate": 5.28,
+        "banRate": 1.95,
+        "tier": "C"
+      },
+      {
+        "championId": "Nocturne",
+        "name": "Nocturne",
+        "role": "jungle",
+        "games": 278,
+        "winRate": 47.84,
+        "pickRate": 3.5,
+        "banRate": 8.44,
+        "tier": "C"
+      },
+      {
+        "championId": "AurelionSol",
+        "name": "Aurelion Sol",
+        "role": "mid",
+        "games": 195,
+        "winRate": 47.69,
+        "pickRate": 2.45,
+        "banRate": 1.09,
+        "tier": "C"
+      },
+      {
+        "championId": "Volibear",
+        "name": "Volibear",
+        "role": "top",
+        "games": 344,
+        "winRate": 47.67,
+        "pickRate": 4.33,
+        "banRate": 1.76,
+        "tier": "C"
+      },
+      {
+        "championId": "MasterYi",
+        "name": "Master Yi",
+        "role": "jungle",
+        "games": 342,
+        "winRate": 47.66,
+        "pickRate": 4.3,
+        "banRate": 18.06,
+        "tier": "C"
+      },
+      {
+        "championId": "Varus",
+        "name": "Varus",
+        "role": "bottom",
+        "games": 233,
+        "winRate": 47.64,
+        "pickRate": 2.93,
+        "banRate": 0.38,
+        "tier": "C"
+      },
+      {
+        "championId": "Ezreal",
+        "name": "Ezreal",
+        "role": "mid",
+        "games": 315,
+        "winRate": 47.62,
+        "pickRate": 3.96,
+        "banRate": 11.27,
+        "tier": "C"
+      },
+      {
+        "championId": "Swain",
+        "name": "Swain",
+        "role": "support",
+        "games": 270,
+        "winRate": 47.41,
+        "pickRate": 3.4,
+        "banRate": 2.21,
+        "tier": "C"
+      },
+      {
+        "championId": "Milio",
+        "name": "Milio",
+        "role": "support",
+        "games": 443,
+        "winRate": 47.4,
+        "pickRate": 5.57,
+        "banRate": 2.39,
+        "tier": "C"
+      },
+      {
+        "championId": "Teemo",
+        "name": "Teemo",
+        "role": "top",
+        "games": 308,
+        "winRate": 47.4,
+        "pickRate": 3.87,
+        "banRate": 8.29,
+        "tier": "C"
+      },
+      {
+        "championId": "Viktor",
+        "name": "Viktor",
+        "role": "mid",
+        "games": 531,
+        "winRate": 47.27,
+        "pickRate": 6.68,
+        "banRate": 8.48,
+        "tier": "C"
+      },
+      {
+        "championId": "Janna",
+        "name": "Janna",
+        "role": "support",
+        "games": 447,
+        "winRate": 47.2,
+        "pickRate": 5.62,
+        "banRate": 1.76,
+        "tier": "C"
+      },
+      {
+        "championId": "Ziggs",
+        "name": "Ziggs",
+        "role": "bottom",
+        "games": 198,
+        "winRate": 46.97,
+        "pickRate": 2.49,
+        "banRate": 1.17,
+        "tier": "C"
+      },
+      {
+        "championId": "Ryze",
+        "name": "Ryze",
+        "role": "mid",
+        "games": 186,
+        "winRate": 46.77,
+        "pickRate": 2.34,
+        "banRate": 0.21,
+        "tier": "C"
+      },
+      {
+        "championId": "Gangplank",
+        "name": "Gangplank",
+        "role": "top",
+        "games": 366,
+        "winRate": 46.72,
+        "pickRate": 4.6,
+        "banRate": 4.75,
+        "tier": "C"
+      },
+      {
+        "championId": "Lux",
+        "name": "Lux",
+        "role": "support",
+        "games": 471,
+        "winRate": 46.71,
+        "pickRate": 5.92,
+        "banRate": 2.49,
+        "tier": "C"
+      },
+      {
+        "championId": "Lulu",
+        "name": "Lulu",
+        "role": "support",
+        "games": 702,
+        "winRate": 46.58,
+        "pickRate": 8.83,
+        "banRate": 9.45,
+        "tier": "C"
+      },
+      {
+        "championId": "Sylas",
+        "name": "Sylas",
+        "role": "mid",
+        "games": 364,
+        "winRate": 46.43,
+        "pickRate": 4.58,
+        "banRate": 15.27,
+        "tier": "C"
+      },
+      {
+        "championId": "Rammus",
+        "name": "Rammus",
+        "role": "jungle",
+        "games": 110,
+        "winRate": 46.36,
+        "pickRate": 1.38,
+        "banRate": 2.94,
+        "tier": "C"
+      },
+      {
+        "championId": "KSante",
+        "name": "K'Sante",
+        "role": "top",
+        "games": 259,
+        "winRate": 46.33,
+        "pickRate": 3.26,
+        "banRate": 2.06,
+        "tier": "C"
+      },
+      {
+        "championId": "Ivern",
+        "name": "Ivern",
+        "role": "jungle",
+        "games": 141,
+        "winRate": 46.1,
+        "pickRate": 1.77,
+        "banRate": 0.94,
+        "tier": "C"
+      },
+      {
+        "championId": "Graves",
+        "name": "Graves",
+        "role": "jungle",
+        "games": 716,
+        "winRate": 46.09,
+        "pickRate": 9.01,
+        "banRate": 16.7,
+        "tier": "D"
+      },
+      {
+        "championId": "Kled",
+        "name": "Kled",
+        "role": "top",
+        "games": 150,
+        "winRate": 46,
+        "pickRate": 1.89,
+        "banRate": 0.79,
+        "tier": "D"
+      },
+      {
+        "championId": "Hecarim",
+        "name": "Hecarim",
+        "role": "jungle",
+        "games": 468,
+        "winRate": 45.94,
+        "pickRate": 5.89,
+        "banRate": 9.34,
+        "tier": "D"
+      },
+      {
+        "championId": "Pantheon",
+        "name": "Pantheon",
+        "role": "top",
+        "games": 279,
+        "winRate": 45.88,
+        "pickRate": 3.51,
+        "banRate": 3.24,
+        "tier": "D"
+      },
+      {
+        "championId": "TahmKench",
+        "name": "Tahm Kench",
+        "role": "support",
+        "games": 179,
+        "winRate": 45.81,
+        "pickRate": 2.25,
+        "banRate": 2.54,
+        "tier": "D"
+      },
+      {
+        "championId": "Illaoi",
+        "name": "Illaoi",
+        "role": "top",
+        "games": 267,
+        "winRate": 45.69,
+        "pickRate": 3.36,
+        "banRate": 7.48,
+        "tier": "D"
+      },
+      {
+        "championId": "Taliyah",
+        "name": "Taliyah",
+        "role": "mid",
+        "games": 184,
+        "winRate": 45.65,
+        "pickRate": 2.31,
+        "banRate": 1.55,
+        "tier": "D"
+      },
+      {
+        "championId": "Seraphine",
+        "name": "Seraphine",
+        "role": "support",
+        "games": 485,
+        "winRate": 45.36,
+        "pickRate": 6.1,
+        "banRate": 6.34,
+        "tier": "D"
+      },
+      {
+        "championId": "Mel",
+        "name": "Mel",
+        "role": "bottom",
+        "games": 139,
+        "winRate": 45.32,
+        "pickRate": 1.75,
+        "banRate": 6.04,
+        "tier": "D"
+      },
+      {
+        "championId": "Ezreal",
+        "name": "Ezreal",
+        "role": "bottom",
+        "games": 991,
+        "winRate": 45.31,
+        "pickRate": 12.46,
+        "banRate": 11.27,
+        "tier": "D"
+      },
+      {
+        "championId": "Vi",
+        "name": "Vi",
+        "role": "jungle",
+        "games": 290,
+        "winRate": 45.17,
+        "pickRate": 3.65,
+        "banRate": 1.02,
+        "tier": "D"
+      },
+      {
+        "championId": "Vayne",
+        "name": "Vayne",
+        "role": "top",
+        "games": 155,
+        "winRate": 45.16,
+        "pickRate": 1.95,
+        "banRate": 4.44,
+        "tier": "D"
+      },
+      {
+        "championId": "Orianna",
+        "name": "Orianna",
+        "role": "mid",
+        "games": 328,
+        "winRate": 45.12,
+        "pickRate": 4.13,
+        "banRate": 0.68,
+        "tier": "D"
+      },
+      {
+        "championId": "Rell",
+        "name": "Rell",
+        "role": "support",
+        "games": 289,
+        "winRate": 44.98,
+        "pickRate": 3.63,
+        "banRate": 0.97,
+        "tier": "D"
+      },
+      {
+        "championId": "Hwei",
+        "name": "Hwei",
+        "role": "mid",
+        "games": 287,
+        "winRate": 44.95,
+        "pickRate": 3.61,
+        "banRate": 3.21,
+        "tier": "D"
+      },
+      {
+        "championId": "Karthus",
+        "name": "Karthus",
+        "role": "jungle",
+        "games": 132,
+        "winRate": 44.7,
+        "pickRate": 1.66,
+        "banRate": 1.53,
+        "tier": "D"
+      },
+      {
+        "championId": "Swain",
+        "name": "Swain",
+        "role": "bottom",
+        "games": 141,
+        "winRate": 44.68,
+        "pickRate": 1.77,
+        "banRate": 2.21,
+        "tier": "D"
+      },
+      {
+        "championId": "Kennen",
+        "name": "Kennen",
+        "role": "top",
+        "games": 186,
+        "winRate": 44.62,
+        "pickRate": 2.34,
+        "banRate": 1.04,
+        "tier": "D"
+      },
+      {
+        "championId": "Naafiri",
+        "name": "Naafiri",
+        "role": "mid",
+        "games": 101,
+        "winRate": 44.55,
+        "pickRate": 1.27,
+        "banRate": 7.71,
+        "tier": "D"
+      },
+      {
+        "championId": "Nilah",
+        "name": "Nilah",
+        "role": "bottom",
+        "games": 100,
+        "winRate": 44,
+        "pickRate": 1.26,
+        "banRate": 1.23,
+        "tier": "D"
+      }
+    ]
+  }
+]

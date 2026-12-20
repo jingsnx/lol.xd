@@ -1,12 +1,18 @@
 import { writeFileSync } from "node:fs";
 import { DDRAGON_URL } from "../src/lib/ddragon-url.ts";
 import {
+  RANK_FILTERS,
+  type RankFilter,
+  REGION_FILTERS,
+  type RegionFilter,
+  type Role,
   TIERS,
   type Tier,
   type TierListData,
   type TierListEntry,
 } from "../src/lib/types.ts";
-import type { MatchStore } from "./db.ts";
+import type { MatchCount, MatchStore } from "./db.ts";
+import { LADDER_SHARE, type RankTier, tiersIn } from "./pools.ts";
 
 export const TIER_LIST_PATH = "data/tier-list.json";
 
@@ -43,33 +49,70 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** Null until some patch has enough matches. */
-export function buildTierList(
+/** One list for each region and rank that has enough matches. */
+export function buildTierLists(
   store: MatchStore,
   champions: Map<number, Champion>,
   minGames = DEFAULT_MIN_GAMES,
   minMatches = DEFAULT_MIN_MATCHES,
+): TierListData[] {
+  return REGION_FILTERS.flatMap((region) =>
+    RANK_FILTERS.flatMap(
+      (rank) =>
+        buildTierList(store, champions, region.value, rank.value, minGames, minMatches) ?? [],
+    ),
+  );
+}
+
+/** Null until some patch has enough matches. */
+export function buildTierList(
+  store: MatchStore,
+  champions: Map<number, Champion>,
+  region: RegionFilter,
+  rank: RankFilter,
+  minGames: number,
+  minMatches: number,
 ): TierListData | null {
-  const current = store.patches().find(({ matches }) => matches >= minMatches);
+  const current = weighPatches(store.matchCounts(region), tiersIn(rank)).find(
+    ({ weighted }) => weighted >= minMatches,
+  );
   if (!current) return null;
 
-  const { patch, matches } = current;
-  const bans = store.banTotals(patch);
-  const percent = (count: number) => (count / matches) * 100;
+  const { patch, weights, weighted, matches } = current;
+  const percent = (count: number) => (count / weighted) * 100;
 
-  const rows = store.pickTotals(patch).flatMap((totals) => {
-    const champion = champions.get(totals.championId);
-    const pickRate = percent(totals.games);
-    if (!champion || totals.games < minGames || pickRate < MIN_PICK_RATE) return [];
+  const bans = new Map<number, number>();
+  for (const { tier, championId, bans: count } of store.banTotals(region, patch)) {
+    const weight = weights.get(tier) ?? 0;
+    bans.set(championId, (bans.get(championId) ?? 0) + count * weight);
+  }
+
+  const totals = new Map<string, WeightedPicks>();
+  for (const { tier, championId, role, games, wins } of store.pickTotals(region, patch)) {
+    const weight = weights.get(tier);
+    if (!weight) continue;
+    const key = `${championId}:${role}`;
+    const total = totals.get(key) ?? { championId, role, games: 0, weighted: 0, wins: 0 };
+    total.games += games;
+    total.weighted += games * weight;
+    total.wins += wins * weight;
+    totals.set(key, total);
+  }
+
+  const rows = [...totals.values()].flatMap((total) => {
+    const champion = champions.get(total.championId);
+    const pickRate = percent(total.weighted);
+    if (!champion || total.weighted < minGames || pickRate < MIN_PICK_RATE) return [];
 
     return [
       {
         championId: champion.id,
         name: champion.name,
-        role: totals.role,
-        winRate: round((totals.wins / totals.games) * 100),
+        role: total.role,
+        games: total.games,
+        winRate: round((total.wins / total.weighted) * 100),
         pickRate: round(pickRate),
-        banRate: round(percent(bans.get(totals.championId) ?? 0)),
+        banRate: round(percent(bans.get(total.championId) ?? 0)),
       },
     ];
   });
@@ -83,7 +126,50 @@ export function buildTierList(
     tier: tierFor(i, rows.length),
   }));
 
-  return { patch, matches, minGames, updatedAt: new Date().toISOString(), entries };
+  return {
+    patch,
+    rank,
+    region,
+    matches,
+    minGames,
+    updatedAt: new Date().toISOString(),
+    entries,
+  };
+}
+
+interface WeightedPicks {
+  championId: number;
+  role: Role;
+  games: number;
+  /** Games and wins after weighting. */
+  weighted: number;
+  wins: number;
+}
+
+/**
+ * Every tier is crawled equally, but most players are in the middle ones. So a
+ * tier with more matches than its share of the ladder, compared to the filter's
+ * biggest tier, is scaled down. Nothing is scaled up, as that would add noise.
+ */
+function weighPatches(counts: MatchCount[], tiers: RankTier[]) {
+  const biggest = tiers.reduce((a, b) => (LADDER_SHARE[b] > LADDER_SHARE[a] ? b : a));
+
+  return [...Map.groupBy(counts, ({ patch }) => patch)].map(([patch, rows]) => {
+    const included = rows.filter(({ tier }) => tiers.includes(tier));
+    const base = included.find(({ tier }) => tier === biggest)?.matches ?? 0;
+    const weights = new Map<RankTier, number>();
+    let weighted = 0;
+    let total = 0;
+
+    for (const { tier, matches } of included) {
+      const fairShare = (base * LADDER_SHARE[tier]) / LADDER_SHARE[biggest];
+      const weight = Math.min(1, fairShare / matches);
+      weights.set(tier, weight);
+      weighted += matches * weight;
+      total += matches;
+    }
+    return { patch, weights, weighted, matches: total };
+  });
 }
 
 function tierFor(index: number, total: number): Tier {
@@ -95,6 +181,6 @@ function round(value: number) {
   return Math.round(value * 100) / 100;
 }
 
-export function writeTierList(data: TierListData) {
-  writeFileSync(TIER_LIST_PATH, `${JSON.stringify(data, null, 2)}\n`);
+export function writeTierLists(lists: TierListData[]) {
+  writeFileSync(TIER_LIST_PATH, `${JSON.stringify(lists, null, 2)}\n`);
 }

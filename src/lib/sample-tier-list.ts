@@ -1,7 +1,8 @@
-import type { TierListEntry } from "./types";
+import type { TierListData, TierListEntry } from "./types";
 
-/** Made-up numbers for building the UI. Replace with real match data. */
-export const sampleTierList: TierListEntry[] = [
+const MATCHES = 10_000;
+
+const entries: Omit<TierListEntry, "games">[] = [
   { championId: "Yunara", name: "Yunara", role: "bottom", tier: "S", winRate: 52.41, pickRate: 18.32, banRate: 21.07 },
   { championId: "Heimerdinger", name: "Heimerdinger", role: "mid", tier: "S", winRate: 52.28, pickRate: 2.94, banRate: 3.61 },
   { championId: "Nunu", name: "Nunu & Willump", role: "jungle", tier: "S", winRate: 52.07, pickRate: 3.12, banRate: 1.84 },
@@ -24,3 +25,17 @@ export const sampleTierList: TierListEntry[] = [
   { championId: "Nidalee", name: "Nidalee", role: "jungle", tier: "D", winRate: 48.61, pickRate: 3.85, banRate: 2.47 },
   { championId: "Pyke", name: "Pyke", role: "support", tier: "D", winRate: 48.29, pickRate: 5.13, banRate: 9.56 },
 ];
+
+/** Made-up numbers, shown until the crawler has run. */
+export const sampleTierList: TierListData = {
+  patch: "16.24",
+  rank: "emerald+",
+  region: "na",
+  matches: MATCHES,
+  minGames: 100,
+  updatedAt: "2026-12-01T00:00:00.000Z",
+  entries: entries.map((entry) => ({
+    ...entry,
+    games: Math.round((entry.pickRate / 100) * MATCHES),
+  })),
+};

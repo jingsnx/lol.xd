@@ -1,12 +1,12 @@
 import { TierList } from "@/components/tier-list";
-import { formatPatch, getGameVersion } from "@/lib/ddragon";
+import { getGameVersion } from "@/lib/ddragon";
+import { formatPatch } from "@/lib/ddragon-url";
 import { sampleTierList } from "@/lib/sample-tier-list";
 import { getTierList } from "@/lib/tier-list";
-import type { TierListData } from "@/lib/types";
 
 export default async function Home() {
   const version = await getGameVersion();
-  const data = getTierList();
+  const data = getTierList("na", "emerald+");
 
   return (
     <main className="mx-auto max-w-[1107px] px-4 pb-16 pt-7 text-center">
@@ -19,19 +19,10 @@ export default async function Home() {
         Tier List
       </h1>
       <TierList
-        entries={data?.entries ?? sampleTierList}
+        initialList={data ?? sampleTierList}
+        isSample={!data}
         version={version}
-        note={data ? describe(data) : "Sample data: these stats are placeholders."}
       />
     </main>
   );
-}
-
-function describe({ matches, minGames, updatedAt }: TierListData) {
-  const date = new Date(updatedAt).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-  return `Based on ${matches.toLocaleString("en-US")} matches, updated ${date}. Champions with under ${minGames} games in a role are hidden.`;
 }

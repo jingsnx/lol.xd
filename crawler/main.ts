@@ -1,27 +1,28 @@
 import { parseArgs } from "node:util";
+import { RANK_FILTERS, REGION_FILTERS } from "../src/lib/types.ts";
 import { crawl } from "./crawl.ts";
 import { MatchStore } from "./db.ts";
 import { RiotClient, RiotKeyError } from "./riot.ts";
 import {
-  buildTierList,
+  buildTierLists,
   DEFAULT_MIN_GAMES,
   DEFAULT_MIN_MATCHES,
   fetchChampions,
   TIER_LIST_PATH,
-  writeTierList,
+  writeTierLists,
 } from "./stats.ts";
 
 const DEFAULT_MATCHES = 1000;
 
 const USAGE = `Usage:
-  npm run crawl -- [--matches ${DEFAULT_MATCHES}] [--hours 4]   Fetch new matches, then update the tier list
-  npm run stats -- [--min-games ${DEFAULT_MIN_GAMES}] [--min-matches ${DEFAULT_MIN_MATCHES}]   Only update the tier list`;
+  npm run crawl -- [--matches ${DEFAULT_MATCHES}] [--hours 4]   Fetch new matches, then update the tier lists
+  npm run stats -- [--min-games ${DEFAULT_MIN_GAMES}] [--min-matches ${DEFAULT_MIN_MATCHES}]   Only update the tier lists`;
 
 async function runCrawl(store: MatchStore, target: number, hours?: number) {
   const key = process.env.RIOT_API_KEY;
   if (!key) throw new RiotKeyError("RIOT_API_KEY is not set");
 
-  // The first Ctrl+C stops cleanly and still updates the tier list.
+  // The first Ctrl+C stops cleanly and still updates the tier lists.
   const stop = new AbortController();
   process.once("SIGINT", () => stop.abort());
   if (hours) setTimeout(() => stop.abort(), hours * 60 * 60 * 1000).unref();
@@ -40,20 +41,22 @@ async function runCrawl(store: MatchStore, target: number, hours?: number) {
 }
 
 async function runStats(store: MatchStore, minGames: number, minMatches: number) {
-  const data = buildTierList(store, await fetchChampions(), minGames, minMatches);
-  if (data) {
-    writeTierList(data);
-    console.log(
-      `Wrote ${data.entries.length} entries to ${TIER_LIST_PATH} (patch ${data.patch}, ${data.matches} matches)`,
+  const lists = buildTierLists(store, await fetchChampions(), minGames, minMatches);
+  for (const { value, label } of REGION_FILTERS) {
+    const ready = RANK_FILTERS.filter(({ value: rank }) =>
+      lists.some((list) => list.region === value && list.rank === rank),
     );
-    return;
+    console.log(`${label}: ${ready.map((rank) => rank.label).join(", ") || "not enough matches yet"}`);
   }
 
-  const [newest] = store.patches();
-  const progress = newest ? `${newest.matches} on patch ${newest.patch}` : "none yet";
-  console.log(
-    `Not enough matches for a tier list: need ${minMatches} and champions with ${minGames} games, have ${progress}`,
-  );
+  if (lists.length > 0) {
+    writeTierLists(lists);
+    console.log(`Wrote ${lists.length} tier lists to ${TIER_LIST_PATH}`);
+  } else {
+    console.log(
+      `Each tier list needs ${minMatches} matches and champions with ${minGames} games`,
+    );
+  }
 }
 
 function positiveInteger(name: string, value: string) {

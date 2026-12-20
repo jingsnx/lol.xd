@@ -1,21 +1,28 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Role } from "../src/lib/types.ts";
+import type { RegionFilter, Role } from "../src/lib/types.ts";
+import { type Pool, type RankTier, REGION_ROUTES } from "./pools.ts";
 
 export const DB_PATH = "data/matches.db";
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS players (
     puuid TEXT PRIMARY KEY,
-    crawled_at INTEGER
+    crawled_at INTEGER,
+    region TEXT,
+    tier TEXT,
+    -- When the region and tier were last read from the ladder.
+    ranked_at INTEGER
   );
   CREATE TABLE IF NOT EXISTS matches (
     id TEXT PRIMARY KEY,
     patch TEXT NOT NULL,
     started_at INTEGER NOT NULL,
     -- Remakes and aborted games: kept so they are not fetched again.
-    void INTEGER NOT NULL
+    void INTEGER NOT NULL,
+    -- Tier of the player it was found through, since Riot's match data has none.
+    tier TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS matches_patch ON matches (patch);
   CREATE TABLE IF NOT EXISTS picks (
@@ -37,20 +44,53 @@ const SCHEMA = `
   );
 `;
 
+/**
+ * Databases from before ranks were stored only have matches found through
+ * Emerald+ players. Most of those were Emerald, so that is what they count as.
+ */
+const ADD_RANKS = `
+  ALTER TABLE matches ADD COLUMN tier TEXT NOT NULL DEFAULT 'EMERALD';
+  ALTER TABLE players ADD COLUMN region TEXT;
+  ALTER TABLE players ADD COLUMN tier TEXT;
+  ALTER TABLE players ADD COLUMN ranked_at INTEGER;
+  DELETE FROM meta WHERE key = 'seed_page';
+`;
+
+const COUNTED = "void = 0 AND matches.id GLOB ?";
+
+/** Match ids start with their region, as in "NA1_123". */
+function idPattern(region: RegionFilter) {
+  return `${REGION_ROUTES[region].platform}_*`;
+}
+
 export interface MatchRecord {
   id: string;
   patch: string;
   startedAt: number;
+  tier: RankTier;
   void: boolean;
   picks: { championId: number; role: Role; win: boolean }[];
   bans: number[];
 }
 
+export interface MatchCount {
+  patch: string;
+  tier: RankTier;
+  matches: number;
+}
+
 export interface PickTotals {
+  tier: RankTier;
   championId: number;
   role: Role;
   games: number;
   wins: number;
+}
+
+export interface BanTotals {
+  tier: RankTier;
+  championId: number;
+  bans: number;
 }
 
 export class MatchStore {
@@ -61,31 +101,42 @@ export class MatchStore {
     this.#db = new DatabaseSync(path);
     this.#db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
     this.#db.exec(SCHEMA);
+    const hasRanks = this.#db
+      .prepare("SELECT 1 FROM pragma_table_info('matches') WHERE name = 'tier'")
+      .get();
+    if (!hasRanks) this.#transaction(() => this.#db.exec(ADD_RANKS));
+    this.#db.exec("CREATE INDEX IF NOT EXISTS players_pool ON players (region, tier)");
   }
 
   close() {
     this.#db.close();
   }
 
-  /** Returns how many of the players were new. */
-  addPlayers(puuids: string[]): number {
-    const insert = this.#db.prepare("INSERT OR IGNORE INTO players (puuid) VALUES (?)");
-    let added = 0;
+  /** Adds players to the pool, moving the ones whose rank has changed. */
+  addPlayers({ region, tier }: Pool, puuids: string[], rankedAt: number) {
+    const upsert = this.#db.prepare(
+      `INSERT INTO players (puuid, region, tier, ranked_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (puuid) DO UPDATE SET
+         region = excluded.region, tier = excluded.tier, ranked_at = excluded.ranked_at`,
+    );
     this.#transaction(() => {
-      for (const puuid of puuids) added += Number(insert.run(puuid).changes);
+      for (const puuid of puuids) upsert.run(puuid, region, tier, rankedAt);
     });
-    return added;
   }
 
-  /** A random player not crawled since the given time. */
-  nextPlayer(crawledBefore: number): string | undefined {
+  /** A random player whose rank is recent, and who wasn't crawled recently. */
+  nextPlayer(
+    { region, tier }: Pool,
+    { rankedAfter, crawledBefore }: { rankedAfter: number; crawledBefore: number },
+  ): string | undefined {
     const row = this.#db
       .prepare(
         `SELECT puuid FROM players
-         WHERE crawled_at IS NULL OR crawled_at < ?
+         WHERE region = ? AND tier = ? AND ranked_at > ?
+           AND (crawled_at IS NULL OR crawled_at < ?)
          ORDER BY RANDOM() LIMIT 1`,
       )
-      .get(crawledBefore);
+      .get(region, tier, rankedAfter, crawledBefore);
     return row?.puuid as string | undefined;
   }
 
@@ -93,20 +144,21 @@ export class MatchStore {
     this.#db.prepare("UPDATE players SET crawled_at = ? WHERE puuid = ?").run(at, puuid);
   }
 
-  /** Counts up each time, to page through the ranked ladder across runs. */
-  nextSeedPage(): number {
+  /** The next page of the ladder to read, kept across runs. */
+  seedPage({ region, tier }: Pool): number {
     const row = this.#db
-      .prepare(
-        `INSERT INTO meta (key, value) VALUES ('seed_page', 1)
-         ON CONFLICT (key) DO UPDATE SET value = value + 1
-         RETURNING value`,
-      )
-      .get();
-    return Number(row!.value);
+      .prepare("SELECT value FROM meta WHERE key = ?")
+      .get(`seed_page:${region}:${tier}`);
+    return row ? Number(row.value) : 1;
   }
 
-  resetSeedPage() {
-    this.#db.exec("DELETE FROM meta WHERE key = 'seed_page'");
+  setSeedPage({ region, tier }: Pool, page: number) {
+    this.#db
+      .prepare(
+        `INSERT INTO meta (key, value) VALUES (?, ?)
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      )
+      .run(`seed_page:${region}:${tier}`, page);
   }
 
   patchOf(matchId: string): string | undefined {
@@ -117,8 +169,10 @@ export class MatchStore {
   saveMatch(match: MatchRecord) {
     this.#transaction(() => {
       this.#db
-        .prepare("INSERT INTO matches (id, patch, started_at, void) VALUES (?, ?, ?, ?)")
-        .run(match.id, match.patch, match.startedAt, Number(match.void));
+        .prepare(
+          "INSERT INTO matches (id, patch, started_at, void, tier) VALUES (?, ?, ?, ?, ?)",
+        )
+        .run(match.id, match.patch, match.startedAt, Number(match.void), match.tier);
 
       const pick = this.#db.prepare("INSERT INTO picks VALUES (?, ?, ?, ?)");
       for (const { championId, role, win } of match.picks) {
@@ -130,37 +184,38 @@ export class MatchStore {
     });
   }
 
-  /** Valid matches per patch, newest patch first. */
-  patches(): { patch: string; matches: number }[] {
+  /** Newest patch first. */
+  matchCounts(region: RegionFilter): MatchCount[] {
     const rows = this.#db
       .prepare(
-        "SELECT patch, COUNT(*) AS matches FROM matches WHERE void = 0 GROUP BY patch",
+        `SELECT patch, tier, COUNT(*) AS matches FROM matches
+         WHERE ${COUNTED}
+         GROUP BY patch, tier`,
       )
-      .all() as { patch: string; matches: number }[];
+      .all(idPattern(region)) as unknown as MatchCount[];
     return rows.sort((a, b) => comparePatches(b.patch, a.patch));
   }
 
-  pickTotals(patch: string): PickTotals[] {
+  pickTotals(region: RegionFilter, patch: string): PickTotals[] {
     return this.#db
       .prepare(
-        `SELECT champion_id AS championId, role, COUNT(*) AS games, SUM(win) AS wins
+        `SELECT tier, champion_id AS championId, role, COUNT(*) AS games, SUM(win) AS wins
          FROM picks JOIN matches ON matches.id = match_id
-         WHERE patch = ? AND void = 0
-         GROUP BY champion_id, role`,
+         WHERE patch = ? AND ${COUNTED}
+         GROUP BY tier, champion_id, role`,
       )
-      .all(patch) as unknown as PickTotals[];
+      .all(patch, idPattern(region)) as unknown as PickTotals[];
   }
 
-  banTotals(patch: string): Map<number, number> {
-    const rows = this.#db
+  banTotals(region: RegionFilter, patch: string): BanTotals[] {
+    return this.#db
       .prepare(
-        `SELECT champion_id AS championId, COUNT(*) AS bans
+        `SELECT tier, champion_id AS championId, COUNT(*) AS bans
          FROM bans JOIN matches ON matches.id = match_id
-         WHERE patch = ? AND void = 0
-         GROUP BY champion_id`,
+         WHERE patch = ? AND ${COUNTED}
+         GROUP BY tier, champion_id`,
       )
-      .all(patch) as { championId: number; bans: number }[];
-    return new Map(rows.map(({ championId, bans }) => [championId, bans]));
+      .all(patch, idPattern(region)) as unknown as BanTotals[];
   }
 
   #transaction(work: () => void) {

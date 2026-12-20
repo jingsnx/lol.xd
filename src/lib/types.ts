@@ -39,16 +39,20 @@ export interface TierListEntry {
   name: string;
   role: Role;
   tier: Tier;
+  /** Matches with the champion in this role. */
+  games: number;
   /** Rates are percentages, 0-100. */
   winRate: number;
   pickRate: number;
   banRate: number;
 }
 
-/** Contents of data/tier-list.json, written by the crawler. */
+/** One region and rank. The crawler writes a list of these to data/tier-list.json. */
 export interface TierListData {
   /** In Data Dragon's numbering, e.g. "16.24". */
   patch: string;
+  rank: RankFilter;
+  region: RegionFilter;
   matches: number;
   /** Champions with fewer games than this are left out. */
   minGames: number;
