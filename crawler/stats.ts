@@ -50,30 +50,32 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 /** One list for each region and rank that has enough matches. */
-export function buildTierLists(
+export async function buildTierLists(
   store: MatchStore,
   champions: Map<number, Champion>,
   minGames = DEFAULT_MIN_GAMES,
   minMatches = DEFAULT_MIN_MATCHES,
-): TierListData[] {
-  return REGION_FILTERS.flatMap((region) =>
-    RANK_FILTERS.flatMap(
-      (rank) =>
-        buildTierList(store, champions, region.value, rank.value, minGames, minMatches) ?? [],
-    ),
-  );
+): Promise<TierListData[]> {
+  const lists: TierListData[] = [];
+  for (const { value: region } of REGION_FILTERS) {
+    for (const { value: rank } of RANK_FILTERS) {
+      const list = await buildTierList(store, champions, region, rank, minGames, minMatches);
+      if (list) lists.push(list);
+    }
+  }
+  return lists;
 }
 
 /** Null until some patch has enough matches. */
-export function buildTierList(
+export async function buildTierList(
   store: MatchStore,
   champions: Map<number, Champion>,
   region: RegionFilter,
   rank: RankFilter,
   minGames: number,
   minMatches: number,
-): TierListData | null {
-  const current = weighPatches(store.matchCounts(region), tiersIn(rank)).find(
+): Promise<TierListData | null> {
+  const current = weighPatches(await store.matchCounts(region), tiersIn(rank)).find(
     ({ weighted }) => weighted >= minMatches,
   );
   if (!current) return null;
@@ -82,13 +84,13 @@ export function buildTierList(
   const percent = (count: number) => (count / weighted) * 100;
 
   const bans = new Map<number, number>();
-  for (const { tier, championId, bans: count } of store.banTotals(region, patch)) {
+  for (const { tier, championId, bans: count } of await store.banTotals(region, patch)) {
     const weight = weights.get(tier) ?? 0;
     bans.set(championId, (bans.get(championId) ?? 0) + count * weight);
   }
 
   const totals = new Map<string, WeightedPicks>();
-  for (const { tier, championId, role, games, wins } of store.pickTotals(region, patch)) {
+  for (const { tier, championId, role, games, wins } of await store.pickTotals(region, patch)) {
     const weight = weights.get(tier);
     if (!weight) continue;
     const key = `${championId}:${role}`;

@@ -1,0 +1,71 @@
+# Needs a Secret named lol-xd-crawler with RIOT_API_KEY and DATABASE_URL.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: crawler
+  namespace: lol-xd
+spec:
+  # 4 AM to 8 AM Pacific, including during daylight saving time.
+  schedule: "0 4 * * *"
+  timeZone: America/Los_Angeles
+  concurrencyPolicy: Forbid
+  # Skips the day if it can't start within 30 minutes.
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      # Stops at 8:10 AM even if a retry started late. The crawler saves as it goes.
+      activeDeadlineSeconds: 15000
+      template:
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 60
+          automountServiceAccountToken: false
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: NotIn
+                        values: [k3s-w1]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: crawler
+              image: ghcr.io/jingsnx/lol-xd-crawler:latest
+              imagePullPolicy: Always
+              args: ["crawl", "--hours", "4"]
+              env:
+                - name: RIOT_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: lol-xd-crawler
+                      key: RIOT_API_KEY
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: lol-xd-crawler
+                      key: DATABASE_URL
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 512Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+          volumes:
+            - name: data
+              emptyDir: {}

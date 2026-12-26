@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { RANK_FILTERS, REGION_FILTERS } from "../src/lib/types.ts";
 import { crawl } from "./crawl.ts";
-import { MatchStore } from "./db.ts";
+import { connect, MatchStore } from "./db.ts";
 import { RiotClient, RiotKeyError } from "./riot.ts";
 import {
   buildTierLists,
@@ -22,9 +22,10 @@ async function runCrawl(store: MatchStore, target: number, hours?: number) {
   const key = process.env.RIOT_API_KEY;
   if (!key) throw new RiotKeyError("RIOT_API_KEY is not set");
 
-  // The first Ctrl+C stops cleanly and still updates the tier lists.
+  // The first Ctrl+C, or Kubernetes stopping the pod, stops cleanly and still updates the tier lists.
   const stop = new AbortController();
   process.once("SIGINT", () => stop.abort());
+  process.once("SIGTERM", () => stop.abort());
   if (hours) setTimeout(() => stop.abort(), hours * 60 * 60 * 1000).unref();
 
   let total = 0;
@@ -41,7 +42,7 @@ async function runCrawl(store: MatchStore, target: number, hours?: number) {
 }
 
 async function runStats(store: MatchStore, minGames: number, minMatches: number) {
-  const lists = buildTierLists(store, await fetchChampions(), minGames, minMatches);
+  const lists = await buildTierLists(store, await fetchChampions(), minGames, minMatches);
   for (const { value, label } of REGION_FILTERS) {
     const ready = RANK_FILTERS.filter(({ value: rank }) =>
       lists.some((list) => list.region === value && list.rank === rank),
@@ -50,8 +51,10 @@ async function runStats(store: MatchStore, minGames: number, minMatches: number)
   }
 
   if (lists.length > 0) {
+    await store.saveTierLists(lists);
+    // The site still reads this file.
     writeTierLists(lists);
-    console.log(`Wrote ${lists.length} tier lists to ${TIER_LIST_PATH}`);
+    console.log(`Saved ${lists.length} tier lists to the database and ${TIER_LIST_PATH}`);
   } else {
     console.log(
       `Each tier list needs ${minMatches} matches and champions with ${minGames} games`,
@@ -94,12 +97,15 @@ async function main() {
   const minGames = positiveInteger("min-games", values["min-games"]);
   const minMatches = positiveInteger("min-matches", values["min-matches"]);
 
-  const store = new MatchStore();
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set");
+
+  const store = await MatchStore.open(connect(url));
   try {
     if (command === "crawl") await runCrawl(store, target, hours);
     await runStats(store, minGames, minMatches);
   } finally {
-    store.close();
+    await store.close();
   }
 }
 

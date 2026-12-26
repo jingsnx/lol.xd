@@ -10,18 +10,21 @@
     "lint": "eslint",
     "test": "node --test 'crawler/*.test.ts'",
     "crawl": "node --env-file=.env.local crawler/main.ts crawl",
-    "stats": "node crawler/main.ts stats"
+    "stats": "node --env-file=.env.local crawler/main.ts stats"
   },
   "dependencies": {
     "@neon/config": "^1.16.0",
     "@neon/env": "^2.1.27",
     "next": "16.5.1",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

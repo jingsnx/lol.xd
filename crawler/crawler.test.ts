@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { afterEach, mock, test } from "node:test";
-import { crawl, toRecord, type CrawlClient } from "./crawl.ts";
+import { PGlite } from "@electric-sql/pglite";
+import { crawl, isRemake, toRecord, type CrawlClient } from "./crawl.ts";
 import { comparePatches, MatchStore } from "./db.ts";
 import { type Pool, tiersIn } from "./pools.ts";
 import {
@@ -19,7 +16,18 @@ import { buildTierLists } from "./stats.ts";
 
 afterEach(() => mock.restoreAll());
 
+/** A store in a temporary in-memory Postgres. */
+function openStore() {
+  const db = new PGlite();
+  return MatchStore.open({
+    query: (sql, params) => db.query(sql, params),
+    end: () => db.close(),
+  });
+}
+
 const POSITIONS = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
+
+const runes = (...ids: number[]) => ids.map((perk) => ({ perk }));
 
 /** Champions 1-5 beat 6-10, and both teams ban champion 11. */
 function fakeMatch(id: string, version = "16.24.1.1", remake = false): RiotMatch {
@@ -28,6 +36,7 @@ function fakeMatch(id: string, version = "16.24.1.1", remake = false): RiotMatch
     info: {
       gameVersion: version,
       gameStartTimestamp: 0,
+      gameDuration: 1800,
       queueId: 420,
       endOfGameResult: "GameComplete",
       participants: Array.from({ length: 10 }, (_, i) => ({
@@ -35,6 +44,29 @@ function fakeMatch(id: string, version = "16.24.1.1", remake = false): RiotMatch
         teamPosition: POSITIONS[i % 5],
         win: i < 5,
         gameEndedInEarlySurrender: remake,
+        item0: 3032,
+        item1: 0,
+        item2: 3085,
+        item3: 0,
+        item4: 0,
+        item5: 0,
+        item6: 3340,
+        roleBoundItem: i % 5 === 3 ? 3006 : 0,
+        perks: {
+          statPerks: { offense: 5005, flex: 5008, defense: 5001 },
+          styles: [
+            { description: "primaryStyle", selections: runes(8008, 9111, 9104, 8017) },
+            { description: "subStyle", selections: runes(8345, 8304) },
+          ],
+        },
+        summoner1Id: 21,
+        summoner2Id: 4,
+        kills: 4,
+        deaths: 3,
+        assists: 5,
+        goldEarned: 9211,
+        totalMinionsKilled: 173,
+        neutralMinionsKilled: 3,
       })),
       teams: [
         { bans: [{ championId: 11 }, { championId: -1 }] },
@@ -108,16 +140,16 @@ test("waits out a 429 and gives up on a rejected key", async () => {
   assert.equal(fetchMock.mock.callCount(), 3);
 });
 
-test("marks remakes void and drops skipped bans", () => {
-  assert.equal(toRecord(fakeMatch("a", "16.24.1.1", true), "GOLD").void, true);
+test("recognizes remakes and drops skipped bans", () => {
+  assert.equal(isRemake(fakeMatch("a", "16.24.1.1", true)), true);
+  assert.equal(isRemake(fakeMatch("a")), false);
   const record = toRecord(fakeMatch("a"), "GOLD");
-  assert.equal(record.void, false);
   assert.equal(record.patch, "16.24");
   assert.deepEqual(record.bans, [11, 11]);
 });
 
 test("fetches shared matches once and stops at older patches", async () => {
-  const store = new MatchStore(":memory:");
+  const store = await openStore();
   const { client, fetched } = fakeClient(
     {
       p1: ["NA1_new", "NA1_old", "NA1_older"],
@@ -127,11 +159,11 @@ test("fetches shared matches once and stops at older patches", async () => {
   );
   await crawl(client, store, 100);
   assert.deepEqual(fetched, ["NA1_new", "NA1_old"]);
-  store.close();
+  await store.close();
 });
 
-test("stops at the target and does not count remakes", async () => {
-  const store = new MatchStore(":memory:");
+test("stops at the target and does not save remakes", async () => {
+  const store = await openStore();
   const { client, fetched } = fakeClient(
     { p1: ["NA1_r", "NA1_a", "NA1_b", "NA1_c"] },
     {
@@ -143,8 +175,9 @@ test("stops at the target and does not count remakes", async () => {
   );
   await crawl(client, store, 2);
   assert.deepEqual(fetched, ["NA1_r", "NA1_a", "NA1_b"]);
-  assert.equal(store.matchCounts("na")[0].matches, 2);
-  store.close();
+  assert.equal((await store.matchCounts("na"))[0].matches, 2);
+  assert.equal(await store.patchOf("NA1_r"), undefined);
+  await store.close();
 });
 
 test("expands rank filters", () => {
@@ -178,7 +211,7 @@ test("asks the servers of the player's region", async () => {
 });
 
 test("saves the region and rank a match was found through", async () => {
-  const store = new MatchStore(":memory:");
+  const store = await openStore();
   const { client, fetched } = fakeClient(
     { p1: ["KR_1", "NA1_before-transfer"] },
     { KR_1: fakeMatch("KR_1") },
@@ -186,21 +219,21 @@ test("saves the region and rank a match was found through", async () => {
   );
   await crawl(client, store, 100);
   assert.deepEqual(fetched, ["KR_1"]);
-  assert.deepEqual(store.matchCounts("na"), []);
+  assert.deepEqual(await store.matchCounts("na"), []);
   assert.deepEqual(
-    store.matchCounts("kr").map((row) => ({ ...row })),
+    await store.matchCounts("kr"),
     [{ patch: "16.24", tier: "CHALLENGER", matches: 1 }],
   );
-  store.close();
+  await store.close();
 });
 
 test("crawls the rank with the fewest matches first", async () => {
-  const store = new MatchStore(":memory:");
+  const store = await openStore();
   const now = Date.now();
-  store.addPlayers({ region: "na", tier: "GOLD" }, ["gold"], now);
-  store.addPlayers({ region: "na", tier: "IRON" }, ["iron"], now);
+  await store.addPlayers({ region: "na", tier: "GOLD" }, ["gold"], now);
+  await store.addPlayers({ region: "na", tier: "IRON" }, ["iron"], now);
   // The rest of the ladder is empty, so only these two pools have players.
-  store.saveMatch(toRecord(fakeMatch("NA1_0"), "GOLD"));
+  await store.saveMatch(toRecord(fakeMatch("NA1_0"), "GOLD"));
   const { client, fetched } = fakeClient(
     { gold: ["NA1_gold"], iron: ["NA1_iron"] },
     { NA1_gold: fakeMatch("NA1_gold"), NA1_iron: fakeMatch("NA1_iron") },
@@ -209,30 +242,29 @@ test("crawls the rank with the fewest matches first", async () => {
   client.apexEntries = async () => [];
   await crawl(client, store, 100);
   assert.deepEqual(fetched, ["NA1_iron", "NA1_gold"]);
-  store.close();
+  await store.close();
 });
 
 test("stops every region when one fails", async () => {
-  const store = new MatchStore(":memory:");
+  const store = await openStore();
   const { client } = fakeClient({}, {});
   client.apexEntries = async ({ region }) => {
     if (region === "kr") throw new RiotKeyError("rejected");
     return [];
   };
   await assert.rejects(crawl(client, store, 100), RiotKeyError);
-  store.close();
+  await store.close();
 });
 
-test("computes rates from valid matches on the newest ready patch", () => {
-  const store = new MatchStore(":memory:");
+test("computes rates from matches on the newest ready patch", async () => {
+  const store = await openStore();
   const save = (match: RiotMatch) => store.saveMatch(toRecord(match, "EMERALD"));
-  for (let i = 0; i < 4; i++) save(fakeMatch(`NA1_${i}`));
-  save(fakeMatch("NA1_remake", "16.24.1.1", true));
-  save(fakeMatch("NA1_next-patch", "16.25.1.1"));
-  save(fakeMatch("LA1_other-region"));
+  for (let i = 0; i < 4; i++) await save(fakeMatch(`NA1_${i}`));
+  await save(fakeMatch("NA1_next-patch", "16.25.1.1"));
+  await save(fakeMatch("LA1_other-region"));
 
   // Gold is the biggest rank in "gold+", so it isn't ready without any.
-  const lists = buildTierLists(store, champions, 1, 2);
+  const lists = await buildTierLists(store, champions, 1, 2);
   assert.deepEqual(lists.map(({ region, rank }) => [region, rank]), [["na", "emerald+"]]);
 
   const [data] = lists;
@@ -253,59 +285,127 @@ test("computes rates from valid matches on the newest ready patch", () => {
   assert.equal(winner.winRate, 100);
   assert.equal(winner.pickRate, 100);
   assert.equal(winner.banRate, 0);
-  assert.deepEqual(buildTierLists(store, champions, 1, 100), []);
-  store.close();
+  assert.deepEqual(await buildTierLists(store, champions, 1, 100), []);
+  await store.close();
 });
 
-test("scales down ranks with more matches than their share of the ladder", () => {
-  const store = new MatchStore(":memory:");
+test("scales down ranks with more matches than their share of the ladder", async () => {
+  const store = await openStore();
   // Champion 1 wins every Master match and loses every Grandmaster one.
   for (let i = 0; i < 10; i++) {
-    store.saveMatch(toRecord(fakeMatch(`NA1_m${i}`), "MASTER"));
+    await store.saveMatch(toRecord(fakeMatch(`NA1_m${i}`), "MASTER"));
     const match = fakeMatch(`NA1_g${i}`);
     for (const player of match.info.participants) player.win = !player.win;
-    store.saveMatch(toRecord(match, "GRANDMASTER"));
+    await store.saveMatch(toRecord(match, "GRANDMASTER"));
   }
-  const list = buildTierLists(store, champions, 1, 1).find(({ rank }) => rank === "master+");
+  const lists = await buildTierLists(store, champions, 1, 1);
+  const list = lists.find(({ rank }) => rank === "master+");
   const entry = list?.entries.find(({ championId }) => championId === "C1");
   assert.equal(list?.matches, 20);
   assert.equal(entry?.games, 20);
   // Grandmaster has a tenth of Master's players, so it counts as 1 match: 10 / 11.
   assert.equal(entry.winRate, 90.91);
   assert.equal(entry.pickRate, 100);
-  store.close();
+  await store.close();
 });
 
-test("upgrades databases from before ranks were stored", () => {
-  const dir = mkdtempSync(join(tmpdir(), "lol-xd-"));
-  const path = join(dir, "matches.db");
-  const old = new DatabaseSync(path);
-  old.exec(`
-    CREATE TABLE players (puuid TEXT PRIMARY KEY, crawled_at INTEGER);
-    CREATE TABLE matches (id TEXT PRIMARY KEY, patch TEXT NOT NULL,
-      started_at INTEGER NOT NULL, void INTEGER NOT NULL);
-    INSERT INTO players VALUES ('p1', NULL);
-    INSERT INTO matches VALUES ('NA1_1', '16.24', 0, 0);
-  `);
-  old.close();
+test("moves players whose rank changed, and skips recently crawled ones", async () => {
+  const store = await openStore();
+  const gold: Pool = { region: "na", tier: "GOLD" };
+  const diamond: Pool = { region: "na", tier: "DIAMOND" };
+  const limits = { rankedAfter: 0, crawledBefore: 1000 };
+  // Riot can list a player twice if they move while the ladder is being read.
+  await store.addPlayers(gold, ["p1", "p1"], 1);
+  assert.equal(await store.nextPlayer(gold, limits), "p1");
 
-  // Opened twice, since the upgrade must only run once.
-  new MatchStore(path).close();
-  const store = new MatchStore(path);
-  assert.equal(store.matchCounts("na")[0].tier, "EMERALD");
+  await store.addPlayers(diamond, ["p1"], 2);
+  assert.equal(await store.nextPlayer(gold, limits), undefined);
+  assert.equal(await store.nextPlayer(diamond, limits), "p1");
+  assert.equal(await store.nextPlayer(diamond, { ...limits, rankedAfter: 2 }), undefined);
 
-  const pool: Pool = { region: "na", tier: "DIAMOND" };
-  const limits = { rankedAfter: 0, crawledBefore: 1 };
-  assert.equal(store.nextPlayer(pool, limits), undefined);
-  store.addPlayers(pool, ["p1"], 1);
-  assert.equal(store.nextPlayer(pool, limits), "p1");
-  store.close();
-  rmSync(dir, { recursive: true });
+  await store.markCrawled("p1", 1000);
+  assert.equal(await store.nextPlayer(diamond, limits), undefined);
+  assert.equal(await store.nextPlayer(diamond, { ...limits, crawledBefore: 1001 }), "p1");
+  await store.close();
 });
 
-test("counts a champion banned by both teams once", () => {
-  const store = new MatchStore(":memory:");
-  store.saveMatch(toRecord(fakeMatch("NA1_a"), "GOLD"));
-  assert.equal(store.banTotals("na", "16.24")[0].bans, 1);
-  store.close();
+test("keeps data when reopened, and ignores matches it already has", async () => {
+  const db = new PGlite();
+  const open = () =>
+    MatchStore.open({ query: (sql, params) => db.query(sql, params), end: async () => {} });
+  const pool: Pool = { region: "na", tier: "GOLD" };
+
+  const first = await open();
+  assert.equal(await first.seedPage(pool), 1);
+  await first.setSeedPage(pool, 2);
+  await first.setSeedPage(pool, 3);
+  await first.saveMatch(toRecord(fakeMatch("NA1_a"), "GOLD"));
+
+  const second = await open();
+  assert.equal(await second.seedPage(pool), 3);
+  await second.saveMatch(toRecord(fakeMatch("NA1_a"), "IRON"));
+  assert.deepEqual(await second.matchCounts("na"), [
+    { patch: "16.24", tier: "GOLD", matches: 1 },
+  ]);
+  assert.equal((await second.pickTotals("na", "16.24")).length, 10);
+  await db.close();
+});
+
+test("saves builds and match length", async () => {
+  const db = new PGlite();
+  const store = await MatchStore.open({
+    query: (sql, params) => db.query(sql, params),
+    end: () => db.close(),
+  });
+  await store.saveMatch(toRecord(fakeMatch("NA1_a"), "GOLD"));
+  const { rows } = await db.query(
+    `SELECT picks.*, duration FROM picks JOIN matches ON matches.id = match_id
+     WHERE champion_id IN (3, 4) ORDER BY champion_id`,
+  );
+  const build = {
+    match_id: "NA1_a",
+    win: true,
+    items: [3032, 3085],
+    trinket: 3340,
+    runes: [8008, 9111, 9104, 8017, 8304, 8345],
+    stat_shards: [5005, 5008, 5001],
+    spells: [4, 21],
+    kills: 4,
+    deaths: 3,
+    assists: 5,
+    gold: 9211,
+    cs: 176,
+    duration: 1800,
+  };
+  assert.deepEqual(rows, [
+    { ...build, champion_id: 3, role: "mid", role_item: null },
+    { ...build, champion_id: 4, role: "bottom", role_item: 3006 },
+  ]);
+  await store.close();
+});
+
+test("replaces the saved tier lists", async () => {
+  const db = new PGlite();
+  const store = await MatchStore.open({
+    query: (sql, params) => db.query(sql, params),
+    end: () => db.close(),
+  });
+  await store.saveMatch(toRecord(fakeMatch("NA1_a"), "MASTER"));
+  await store.saveMatch(toRecord(fakeMatch("KR_a"), "MASTER"));
+  const lists = await buildTierLists(store, champions, 1, 1);
+  assert.equal(lists.length, 2);
+  await store.saveTierLists(lists);
+
+  const updated = { ...lists[0], matches: 5 };
+  await store.saveTierLists([updated]);
+  const { rows } = await db.query("SELECT region, rank, data FROM tier_lists");
+  assert.deepEqual(rows, [{ region: updated.region, rank: updated.rank, data: updated }]);
+  await store.close();
+});
+
+test("counts a champion banned by both teams once", async () => {
+  const store = await openStore();
+  await store.saveMatch(toRecord(fakeMatch("NA1_a"), "GOLD"));
+  assert.equal((await store.banTotals("na", "16.24"))[0].bans, 1);
+  await store.close();
 });

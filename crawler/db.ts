@@ -1,66 +1,90 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import type { RegionFilter, Role } from "../src/lib/types.ts";
+import { Pool as PgPool } from "pg";
+import type { RegionFilter, Role, TierListData } from "../src/lib/types.ts";
 import { type Pool, type RankTier, REGION_ROUTES } from "./pools.ts";
-
-export const DB_PATH = "data/matches.db";
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS players (
-    puuid TEXT PRIMARY KEY,
-    crawled_at INTEGER,
-    region TEXT,
-    tier TEXT,
+    puuid text PRIMARY KEY,
+    region text NOT NULL,
+    tier text NOT NULL,
     -- When the region and tier were last read from the ladder.
-    ranked_at INTEGER
+    ranked_at timestamptz NOT NULL,
+    crawled_at timestamptz
   );
+  CREATE INDEX IF NOT EXISTS players_pool ON players (region, tier);
   CREATE TABLE IF NOT EXISTS matches (
-    id TEXT PRIMARY KEY,
-    patch TEXT NOT NULL,
-    started_at INTEGER NOT NULL,
-    -- Remakes and aborted games: kept so they are not fetched again.
-    void INTEGER NOT NULL,
+    id text PRIMARY KEY,
+    patch text NOT NULL,
+    started_at timestamptz NOT NULL,
     -- Tier of the player it was found through, since Riot's match data has none.
-    tier TEXT NOT NULL
+    tier text NOT NULL,
+    -- In seconds. Null for matches imported from SQLite, like the builds below.
+    duration integer
   );
   CREATE INDEX IF NOT EXISTS matches_patch ON matches (patch);
   CREATE TABLE IF NOT EXISTS picks (
-    match_id TEXT NOT NULL REFERENCES matches (id),
-    champion_id INTEGER NOT NULL,
-    role TEXT NOT NULL,
-    win INTEGER NOT NULL,
+    match_id text NOT NULL REFERENCES matches (id) ON DELETE CASCADE,
+    champion_id integer NOT NULL,
+    role text NOT NULL,
+    win boolean NOT NULL,
+    -- Item, rune and spell ids from Data Dragon. See Build for their order.
+    items integer[],
+    trinket integer,
+    role_item integer,
+    runes integer[],
+    stat_shards integer[],
+    spells integer[],
+    kills smallint,
+    deaths smallint,
+    assists smallint,
+    gold integer,
+    cs smallint,
     PRIMARY KEY (match_id, champion_id)
-  ) WITHOUT ROWID;
+  );
   -- One row per match even if both teams ban the same champion.
   CREATE TABLE IF NOT EXISTS bans (
-    match_id TEXT NOT NULL REFERENCES matches (id),
-    champion_id INTEGER NOT NULL,
+    match_id text NOT NULL REFERENCES matches (id) ON DELETE CASCADE,
+    champion_id integer NOT NULL,
     PRIMARY KEY (match_id, champion_id)
-  ) WITHOUT ROWID;
+  );
   CREATE TABLE IF NOT EXISTS meta (
-    key TEXT PRIMARY KEY,
-    value INTEGER NOT NULL
+    key text PRIMARY KEY,
+    value integer NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS tier_lists (
+    region text NOT NULL,
+    rank text NOT NULL,
+    data jsonb NOT NULL,
+    PRIMARY KEY (region, rank)
   );
 `;
 
-/**
- * Databases from before ranks were stored only have matches found through
- * Emerald+ players. Most of those were Emerald, so that is what they count as.
- */
-const ADD_RANKS = `
-  ALTER TABLE matches ADD COLUMN tier TEXT NOT NULL DEFAULT 'EMERALD';
-  ALTER TABLE players ADD COLUMN region TEXT;
-  ALTER TABLE players ADD COLUMN tier TEXT;
-  ALTER TABLE players ADD COLUMN ranked_at INTEGER;
-  DELETE FROM meta WHERE key = 'seed_page';
-`;
-
-const COUNTED = "void = 0 AND matches.id GLOB ?";
-
 /** Match ids start with their region, as in "NA1_123". */
-function idPattern(region: RegionFilter) {
-  return `${REGION_ROUTES[region].platform}_*`;
+const IN_REGION = "starts_with(matches.id, $1)";
+
+function idPrefix(region: RegionFilter) {
+  return `${REGION_ROUTES[region].platform}_`;
+}
+
+/** What a player had at the end of the match. */
+export interface Build {
+  /** In inventory order, which isn't the order they were bought in. */
+  items: number[];
+  trinket: number | null;
+  /** From the role's quest. For bot laners, this holds their boots. */
+  roleItem: number | null;
+  /** The keystone, the rest of the primary tree, then two from the secondary tree. */
+  runes: number[];
+  /** Offense, flex, defense. */
+  statShards: number[];
+  /** Lowest id first, since players put them on different keys. */
+  spells: number[];
+  kills: number;
+  deaths: number;
+  assists: number;
+  gold: number;
+  /** Minions and jungle monsters. */
+  cs: number;
 }
 
 export interface MatchRecord {
@@ -68,8 +92,9 @@ export interface MatchRecord {
   patch: string;
   startedAt: number;
   tier: RankTier;
-  void: boolean;
-  picks: { championId: number; role: Role; win: boolean }[];
+  /** In seconds. */
+  duration: number;
+  picks: ({ championId: number; role: Role; win: boolean } & Build)[];
   bans: number[];
 }
 
@@ -93,140 +118,192 @@ export interface BanTotals {
   bans: number;
 }
 
-export class MatchStore {
-  #db: DatabaseSync;
+/** The parts of a Postgres client that the store needs. */
+export interface Database {
+  query(sql: string, params?: unknown[]): Promise<{ rows: unknown[] }>;
+  end(): Promise<void>;
+}
 
-  constructor(path = DB_PATH) {
-    if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-    this.#db = new DatabaseSync(path);
-    this.#db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
-    this.#db.exec(SCHEMA);
-    const hasRanks = this.#db
-      .prepare("SELECT 1 FROM pragma_table_info('matches') WHERE name = 'tier'")
-      .get();
-    if (!hasRanks) this.#transaction(() => this.#db.exec(ADD_RANKS));
-    this.#db.exec("CREATE INDEX IF NOT EXISTS players_pool ON players (region, tier)");
+export function connect(url: string) {
+  const { href } = withStrictTls(url);
+  const pool = new PgPool({ connectionString: href, max: 4, connectionTimeoutMillis: 15_000 });
+  // The pool replaces lost idle connections, but without this they'd crash the crawler.
+  pool.on("error", (error) => console.warn(`Lost a database connection: ${error.message}`));
+  return pool;
+}
+
+/** Neon's URLs say "require", which pg warns will stop checking certificates in v9. */
+function withStrictTls(url: string) {
+  const parsed = new URL(url);
+  if (parsed.searchParams.get("sslmode") === "require") {
+    parsed.searchParams.set("sslmode", "verify-full");
+  }
+  return parsed;
+}
+
+/** Every write is a single statement, so each one is saved fully or not at all. */
+export class MatchStore {
+  #db: Database;
+
+  private constructor(db: Database) {
+    this.#db = db;
+  }
+
+  /** Creates any missing tables. */
+  static async open(db: Database) {
+    try {
+      for (const statement of SCHEMA.split(";")) {
+        if (statement.trim()) await db.query(statement);
+      }
+    } catch (error) {
+      await db.end();
+      throw error;
+    }
+    return new MatchStore(db);
   }
 
   close() {
-    this.#db.close();
+    return this.#db.end();
   }
 
   /** Adds players to the pool, moving the ones whose rank has changed. */
-  addPlayers({ region, tier }: Pool, puuids: string[], rankedAt: number) {
-    const upsert = this.#db.prepare(
-      `INSERT INTO players (puuid, region, tier, ranked_at) VALUES (?, ?, ?, ?)
+  async addPlayers({ region, tier }: Pool, puuids: string[], rankedAt: number) {
+    // Postgres can't upsert the same row twice in one statement.
+    await this.#db.query(
+      `INSERT INTO players (puuid, region, tier, ranked_at)
+       SELECT DISTINCT puuid, $2, $3, $4::timestamptz FROM unnest($1::text[]) AS puuid
        ON CONFLICT (puuid) DO UPDATE SET
          region = excluded.region, tier = excluded.tier, ranked_at = excluded.ranked_at`,
+      [puuids, region, tier, new Date(rankedAt)],
     );
-    this.#transaction(() => {
-      for (const puuid of puuids) upsert.run(puuid, region, tier, rankedAt);
-    });
   }
 
   /** A random player whose rank is recent, and who wasn't crawled recently. */
-  nextPlayer(
+  async nextPlayer(
     { region, tier }: Pool,
     { rankedAfter, crawledBefore }: { rankedAfter: number; crawledBefore: number },
-  ): string | undefined {
-    const row = this.#db
-      .prepare(
-        `SELECT puuid FROM players
-         WHERE region = ? AND tier = ? AND ranked_at > ?
-           AND (crawled_at IS NULL OR crawled_at < ?)
-         ORDER BY RANDOM() LIMIT 1`,
-      )
-      .get(region, tier, rankedAfter, crawledBefore);
-    return row?.puuid as string | undefined;
+  ): Promise<string | undefined> {
+    const [row] = await this.#rows<{ puuid: string }>(
+      `SELECT puuid FROM players
+       WHERE region = $1 AND tier = $2 AND ranked_at > $3
+         AND (crawled_at IS NULL OR crawled_at < $4)
+       ORDER BY random() LIMIT 1`,
+      [region, tier, new Date(rankedAfter), new Date(crawledBefore)],
+    );
+    return row?.puuid;
   }
 
-  markCrawled(puuid: string, at: number) {
-    this.#db.prepare("UPDATE players SET crawled_at = ? WHERE puuid = ?").run(at, puuid);
+  async markCrawled(puuid: string, at: number) {
+    await this.#db.query("UPDATE players SET crawled_at = $1 WHERE puuid = $2", [
+      new Date(at),
+      puuid,
+    ]);
   }
 
   /** The next page of the ladder to read, kept across runs. */
-  seedPage({ region, tier }: Pool): number {
-    const row = this.#db
-      .prepare("SELECT value FROM meta WHERE key = ?")
-      .get(`seed_page:${region}:${tier}`);
-    return row ? Number(row.value) : 1;
+  async seedPage({ region, tier }: Pool): Promise<number> {
+    const [row] = await this.#rows<{ value: number }>("SELECT value FROM meta WHERE key = $1", [
+      `seed_page:${region}:${tier}`,
+    ]);
+    return row?.value ?? 1;
   }
 
-  setSeedPage({ region, tier }: Pool, page: number) {
-    this.#db
-      .prepare(
-        `INSERT INTO meta (key, value) VALUES (?, ?)
-         ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-      )
-      .run(`seed_page:${region}:${tier}`, page);
+  async setSeedPage({ region, tier }: Pool, page: number) {
+    await this.#db.query(
+      `INSERT INTO meta (key, value) VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      [`seed_page:${region}:${tier}`, page],
+    );
   }
 
-  patchOf(matchId: string): string | undefined {
-    const row = this.#db.prepare("SELECT patch FROM matches WHERE id = ?").get(matchId);
-    return row?.patch as string | undefined;
+  async patchOf(matchId: string): Promise<string | undefined> {
+    const [row] = await this.#rows<{ patch: string }>("SELECT patch FROM matches WHERE id = $1", [
+      matchId,
+    ]);
+    return row?.patch;
   }
 
-  saveMatch(match: MatchRecord) {
-    this.#transaction(() => {
-      this.#db
-        .prepare(
-          "INSERT INTO matches (id, patch, started_at, void, tier) VALUES (?, ?, ?, ?, ?)",
-        )
-        .run(match.id, match.patch, match.startedAt, Number(match.void), match.tier);
-
-      const pick = this.#db.prepare("INSERT INTO picks VALUES (?, ?, ?, ?)");
-      for (const { championId, role, win } of match.picks) {
-        pick.run(match.id, championId, role, Number(win));
-      }
-
-      const ban = this.#db.prepare("INSERT OR IGNORE INTO bans VALUES (?, ?)");
-      for (const championId of match.bans) ban.run(match.id, championId);
-    });
+  /** Does nothing if the match is already saved. */
+  async saveMatch(match: MatchRecord) {
+    await this.#db.query(
+      `WITH saved AS (
+         INSERT INTO matches (id, patch, started_at, tier, duration)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (id) DO NOTHING
+         RETURNING id
+       ), saved_picks AS (
+         INSERT INTO picks (match_id, champion_id, role, win, items, trinket, role_item,
+           runes, stat_shards, spells, kills, deaths, assists, gold, cs)
+         SELECT saved.id, pick.*
+         FROM saved, jsonb_to_recordset($6::jsonb) AS pick (
+           "championId" integer, role text, win boolean, items integer[], trinket integer,
+           "roleItem" integer, runes integer[], "statShards" integer[], spells integer[],
+           kills smallint, deaths smallint, assists smallint, gold integer, cs smallint
+         )
+       )
+       INSERT INTO bans (match_id, champion_id)
+       SELECT DISTINCT saved.id, champion_id FROM saved, unnest($7::integer[]) AS champion_id`,
+      [
+        match.id,
+        match.patch,
+        new Date(match.startedAt),
+        match.tier,
+        match.duration,
+        JSON.stringify(match.picks),
+        match.bans,
+      ],
+    );
   }
 
   /** Newest patch first. */
-  matchCounts(region: RegionFilter): MatchCount[] {
-    const rows = this.#db
-      .prepare(
-        `SELECT patch, tier, COUNT(*) AS matches FROM matches
-         WHERE ${COUNTED}
-         GROUP BY patch, tier`,
-      )
-      .all(idPattern(region)) as unknown as MatchCount[];
+  async matchCounts(region: RegionFilter): Promise<MatchCount[]> {
+    const rows = await this.#rows<MatchCount>(
+      `SELECT patch, tier, COUNT(*)::integer AS matches FROM matches
+       WHERE ${IN_REGION}
+       GROUP BY patch, tier`,
+      [idPrefix(region)],
+    );
     return rows.sort((a, b) => comparePatches(b.patch, a.patch));
   }
 
-  pickTotals(region: RegionFilter, patch: string): PickTotals[] {
-    return this.#db
-      .prepare(
-        `SELECT tier, champion_id AS championId, role, COUNT(*) AS games, SUM(win) AS wins
-         FROM picks JOIN matches ON matches.id = match_id
-         WHERE patch = ? AND ${COUNTED}
-         GROUP BY tier, champion_id, role`,
-      )
-      .all(patch, idPattern(region)) as unknown as PickTotals[];
+  pickTotals(region: RegionFilter, patch: string) {
+    return this.#rows<PickTotals>(
+      `SELECT tier, champion_id AS "championId", role, COUNT(*)::integer AS games,
+         (COUNT(*) FILTER (WHERE win))::integer AS wins
+       FROM picks JOIN matches ON matches.id = match_id
+       WHERE ${IN_REGION} AND patch = $2
+       GROUP BY tier, champion_id, role`,
+      [idPrefix(region), patch],
+    );
   }
 
-  banTotals(region: RegionFilter, patch: string): BanTotals[] {
-    return this.#db
-      .prepare(
-        `SELECT tier, champion_id AS championId, COUNT(*) AS bans
-         FROM bans JOIN matches ON matches.id = match_id
-         WHERE patch = ? AND ${COUNTED}
-         GROUP BY tier, champion_id`,
-      )
-      .all(patch, idPattern(region)) as unknown as BanTotals[];
+  banTotals(region: RegionFilter, patch: string) {
+    return this.#rows<BanTotals>(
+      `SELECT tier, champion_id AS "championId", COUNT(*)::integer AS bans
+       FROM bans JOIN matches ON matches.id = match_id
+       WHERE ${IN_REGION} AND patch = $2
+       GROUP BY tier, champion_id`,
+      [idPrefix(region), patch],
+    );
   }
 
-  #transaction(work: () => void) {
-    this.#db.exec("BEGIN");
-    try {
-      work();
-      this.#db.exec("COMMIT");
-    } catch (error) {
-      this.#db.exec("ROLLBACK");
-      throw error;
-    }
+  /** Replaces all saved tier lists. */
+  async saveTierLists(lists: TierListData[]) {
+    await this.#db.query(
+      `WITH saved AS (
+         INSERT INTO tier_lists (region, rank, data)
+         SELECT list ->> 'region', list ->> 'rank', list
+         FROM jsonb_array_elements($1::jsonb) AS list
+         ON CONFLICT (region, rank) DO UPDATE SET data = excluded.data
+         RETURNING region, rank
+       )
+       DELETE FROM tier_lists WHERE (region, rank) NOT IN (SELECT region, rank FROM saved)`,
+      [JSON.stringify(lists)],
+    );
+  }
+
+  async #rows<T>(sql: string, params: unknown[]): Promise<T[]> {
+    return (await this.#db.query(sql, params)).rows as T[];
   }
 }
 

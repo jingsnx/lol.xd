@@ -31,6 +31,8 @@ export interface RiotMatch {
   info: {
     gameVersion: string;
     gameStartTimestamp: number;
+    /** In seconds. */
+    gameDuration: number;
     queueId: number;
     endOfGameResult?: string;
     participants: {
@@ -38,6 +40,29 @@ export interface RiotMatch {
       teamPosition: string;
       win: boolean;
       gameEndedInEarlySurrender: boolean;
+      /** 0 for an empty slot. */
+      item0: number;
+      item1: number;
+      item2: number;
+      item3: number;
+      item4: number;
+      item5: number;
+      /** The trinket. */
+      item6: number;
+      /** From the role's quest. For bot laners, this holds their boots. */
+      roleBoundItem?: number;
+      perks: {
+        statPerks: { offense: number; flex: number; defense: number };
+        styles: { description: string; selections: { perk: number }[] }[];
+      };
+      summoner1Id: number;
+      summoner2Id: number;
+      kills: number;
+      deaths: number;
+      assists: number;
+      goldEarned: number;
+      totalMinionsKilled: number;
+      neutralMinionsKilled: number;
     }[];
     teams: { bans: { championId: number }[] }[];
   };

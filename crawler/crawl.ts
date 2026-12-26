@@ -1,5 +1,5 @@
 import { REGION_FILTERS, type RegionFilter, type Role } from "../src/lib/types.ts";
-import { comparePatches, type MatchRecord, type MatchStore } from "./db.ts";
+import { type Build, comparePatches, type MatchRecord, type MatchStore } from "./db.ts";
 import { type Pool, RANK_TIERS, type RankTier, REGION_ROUTES } from "./pools.ts";
 import type { RiotClient, RiotMatch } from "./riot.ts";
 
@@ -75,22 +75,22 @@ async function crawlRegions(
   // Patches reach regions at different times.
   const newestPatches = new Map<RegionFilter, string>();
   for (const region of regions) {
-    const [newest] = store.matchCounts(region);
+    const [newest] = await store.matchCounts(region);
     if (newest) newestPatches.set(region, newest.patch);
   }
 
   while (!isDone()) {
-    const pool = smallestPool(store, pools, newestPatches);
+    const pool = await smallestPool(store, pools, newestPatches);
     if (!pool) return;
 
-    const puuid = store.nextPlayer(pool, {
+    const puuid = await store.nextPlayer(pool, {
       rankedAfter: Date.now() - MAX_RANK_AGE_MS,
       crawledBefore: Date.now() - DAY_MS,
     });
     if (!puuid) {
       if (!(await seedPool(client, store, pool))) {
         // Past the end of the ladder, so start from the top next time.
-        store.setSeedPage(pool, 1);
+        await store.setSeedPage(pool, 1);
         pools.delete(pool);
       }
       continue;
@@ -101,15 +101,15 @@ async function crawlRegions(
     for (const id of await client.matchIds(region, puuid, since, MATCHES_PER_PLAYER)) {
       // From before the player moved here.
       if (!id.startsWith(`${REGION_ROUTES[region].platform}_`)) continue;
-      let patch = store.patchOf(id);
+      let patch = await store.patchOf(id);
 
       if (!patch) {
         const match = await client.match(region, id);
-        if (!match) continue;
+        if (!match || isRemake(match)) continue;
         const record = toRecord(match, tier);
-        store.saveMatch(record);
+        await store.saveMatch(record);
         patch = record.patch;
-        if (!record.void) onMatch();
+        onMatch();
       }
 
       const newest = newestPatches.get(region);
@@ -118,19 +118,19 @@ async function crawlRegions(
       else if (comparePatches(patch, newest) < 0) break;
       if (isDone()) return;
     }
-    store.markCrawled(puuid, Date.now());
+    await store.markCrawled(puuid, Date.now());
   }
 }
 
 /** The pool with the fewest matches on its region's newest patch. */
-function smallestPool(
+async function smallestPool(
   store: MatchStore,
   pools: Set<Pool>,
   newestPatches: Map<RegionFilter, string>,
-): Pool | undefined {
+): Promise<Pool | undefined> {
   const counts = new Map<string, number>();
   for (const [region, newest] of newestPatches) {
-    for (const { patch, tier, matches } of store.matchCounts(region)) {
+    for (const { patch, tier, matches } of await store.matchCounts(region)) {
       if (patch === newest) counts.set(`${region}:${tier}`, matches);
     }
   }
@@ -140,7 +140,7 @@ function smallestPool(
 
 /** Reads the pool's next ladder page. Returns false when there are none left. */
 async function seedPool(client: CrawlClient, store: MatchStore, pool: Pool) {
-  const page = store.seedPage(pool);
+  const page = await store.seedPage(pool);
   const entries = [];
 
   if (!APEX_TIERS.includes(pool.tier)) {
@@ -152,31 +152,67 @@ async function seedPool(client: CrawlClient, store: MatchStore, pool: Pool) {
   }
 
   const active = entries.filter((entry) => !entry.inactive);
-  store.addPlayers(pool, active.map((entry) => entry.puuid), Date.now());
-  store.setSeedPage(pool, page + 1);
+  await store.addPlayers(pool, active.map((entry) => entry.puuid), Date.now());
+  await store.setSeedPage(pool, page + 1);
   return entries.length > 0;
 }
 
-export function toRecord({ metadata, info }: RiotMatch, tier: RankTier): MatchRecord {
-  const isVoid =
+/** Also true for aborted games. Neither is saved. */
+export function isRemake({ info }: RiotMatch) {
+  return (
     info.participants.some((p) => p.gameEndedInEarlySurrender) ||
-    (info.endOfGameResult !== undefined && info.endOfGameResult !== "GameComplete");
+    (info.endOfGameResult !== undefined && info.endOfGameResult !== "GameComplete")
+  );
+}
 
+export function toRecord({ metadata, info }: RiotMatch, tier: RankTier): MatchRecord {
   return {
     id: metadata.matchId,
     // "16.24.846.9498" is patch 16.24, build 846.9498.
     patch: info.gameVersion.split(".").slice(0, 2).join("."),
     startedAt: info.gameStartTimestamp,
+    duration: info.gameDuration,
     tier,
-    void: isVoid,
     // Riot leaves the position empty when it can't tell.
-    picks: info.participants.flatMap(({ championId, teamPosition, win }) => {
+    picks: info.participants.flatMap((player) => {
+      const { championId, teamPosition, win } = player;
       const role = ROLE_BY_POSITION[teamPosition];
-      return role ? [{ championId, role, win }] : [];
+      return role ? [{ championId, role, win, ...toBuild(player) }] : [];
     }),
     // -1 means the player skipped their ban.
     bans: info.teams.flatMap((team) =>
       team.bans.map((ban) => ban.championId).filter((id) => id > 0),
     ),
+  };
+}
+
+function toBuild(player: RiotMatch["info"]["participants"][number]): Build {
+  const { perks } = player;
+  const runesFrom = (tree: string) =>
+    perks.styles
+      .find(({ description }) => description === tree)
+      ?.selections.map(({ perk }) => perk) ?? [];
+  const ascending = (a: number, b: number) => a - b;
+
+  return {
+    items: [
+      player.item0,
+      player.item1,
+      player.item2,
+      player.item3,
+      player.item4,
+      player.item5,
+    ].filter((id) => id > 0),
+    trinket: player.item6 || null,
+    roleItem: player.roleBoundItem || null,
+    // Riot lists secondary runes in the order they were clicked.
+    runes: [...runesFrom("primaryStyle"), ...runesFrom("subStyle").sort(ascending)],
+    statShards: [perks.statPerks.offense, perks.statPerks.flex, perks.statPerks.defense],
+    spells: [player.summoner1Id, player.summoner2Id].sort(ascending),
+    kills: player.kills,
+    deaths: player.deaths,
+    assists: player.assists,
+    gold: player.goldEarned,
+    cs: player.totalMinionsKilled + player.neutralMinionsKilled,
   };
 }
