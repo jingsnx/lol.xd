@@ -29,11 +29,13 @@ const ROLE_LABELS: Record<RoleFilter, string> = {
 
 const COLUMNS = [
   { label: "Icon", width: "w-[16%] md:w-[11.5%]" },
-  { label: "Name", width: "w-[24%] md:w-[35%]" },
+  { label: "Name", width: "w-[24%] md:w-[25%] lg:w-[26%]" },
   { label: "Tier", width: "w-[10%] md:w-[11.5%]" },
   { label: "Win", width: "w-[13%] md:w-[11%]" },
   { label: "Pick", width: "w-[13%] md:w-[10.5%]" },
   { label: "Ban", width: "w-[13%] md:w-[10%]" },
+  // Hidden on phones, where there is no room for it.
+  { label: "Games", width: "hidden md:table-cell md:w-[10%] lg:w-[9%]" },
   { label: "Role", width: "w-[11%] md:w-[10.5%]" },
 ];
 
@@ -168,6 +170,9 @@ export function TierList({
                 <td className="tabular-nums">{formatRate(entry.winRate)}</td>
                 <td className="tabular-nums">{formatRate(entry.pickRate)}</td>
                 <td className="tabular-nums">{formatRate(entry.banRate)}</td>
+                <td className="hidden tabular-nums md:table-cell">
+                  {entry.games.toLocaleString("en-US")}
+                </td>
                 <td>
                   <RoleIcon role={entry.role} className="mx-auto size-8 md:size-[58px]" />
                   <span className="sr-only">{ROLE_LABELS[entry.role]}</span>
