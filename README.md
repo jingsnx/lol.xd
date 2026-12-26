@@ -3,7 +3,7 @@ a league of legends analytics tool
 
 ## Tier list data
 
-The crawler reads ranked solo queue matches from every rank on NA, EUW, EUNE and Korea, and stores them in Postgres (Neon). It then writes a tier list for each region and rank filter to the `tier_lists` table and to `data/tier-list.json`, with games and win, pick and ban rates. The site only reads the file, and shows sample data until it exists.
+The crawler reads ranked solo queue matches from every rank on NA, EUW, EUNE and Korea, and stores them in Postgres (Neon). It then writes a tier list for each region and rank filter to the `tier_lists` table and to `data/tier-list.json`, with games and win, pick and ban rates. The site reads the table through `DATABASE_URL`, checks it for changes about once an hour, and shows sample data if the URL is missing.
 
 Needs Node 24 or newer, and a [Riot API key](https://developer.riotgames.com) and database URL in `.env.local`:
 

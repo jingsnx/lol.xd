@@ -53,7 +53,7 @@ async function runStats(store: MatchStore, minGames: number, minMatches: number)
 
   if (lists.length > 0) {
     await store.saveTierLists(lists);
-    // The site still reads this file.
+    // The site reads the database. The file is only for looking at locally.
     writeTierLists(lists);
     console.log(`Saved ${lists.length} tier lists to the database and ${TIER_LIST_PATH}`);
   } else {

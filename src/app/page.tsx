@@ -5,8 +5,10 @@ import { sampleTierList } from "@/lib/sample-tier-list";
 import { getTierList } from "@/lib/tier-list";
 
 export default async function Home() {
-  const version = await getGameVersion();
-  const data = getTierList("na", "emerald+");
+  const [version, data] = await Promise.all([
+    getGameVersion(),
+    getTierList("na", "emerald+"),
+  ]);
 
   return (
     <main className="mx-auto max-w-[1107px] px-4 pb-16 pt-7 text-center">
