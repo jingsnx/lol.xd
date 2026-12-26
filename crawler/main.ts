@@ -7,6 +7,7 @@ import {
   buildTierLists,
   DEFAULT_MIN_GAMES,
   DEFAULT_MIN_MATCHES,
+  deleteOldMatches,
   fetchChampions,
   TIER_LIST_PATH,
   writeTierLists,
@@ -60,6 +61,7 @@ async function runStats(store: MatchStore, minGames: number, minMatches: number)
       `Each tier list needs ${minMatches} matches and champions with ${minGames} games`,
     );
   }
+  return lists;
 }
 
 function positiveInteger(name: string, value: string) {
@@ -103,7 +105,11 @@ async function main() {
   const store = await MatchStore.open(connect(url));
   try {
     if (command === "crawl") await runCrawl(store, target, hours);
-    await runStats(store, minGames, minMatches);
+    const lists = await runStats(store, minGames, minMatches);
+    if (command === "crawl") {
+      const deleted = await deleteOldMatches(store, lists);
+      if (deleted > 0) console.log(`Deleted ${deleted} matches from old patches`);
+    }
   } finally {
     await store.close();
   }

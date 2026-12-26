@@ -17,16 +17,18 @@ Development keys expire after 24 hours. The crawler creates any missing tables w
 ```sh
 npm run crawl                    # fetch 1,000 matches, then update the tier lists
 npm run crawl -- --matches 5000
-npm run crawl -- --hours 4       # as many as fit in 4 hours
+npm run crawl -- --hours 2       # as many as fit in 2 hours
 npm run stats                    # only update the tier lists from stored matches
 npm test
 ```
 
 To copy matches from the old SQLite database, `data/matches.db`, run `node --env-file=.env.local crawler/import-sqlite.ts`.
 
-The crawler always picks the region and rank with the fewest matches on the current patch. It uses 90% of the rate limit, which is roughly 1,700 matches an hour with a development key. Riot limits the Americas, Europe and Asia separately, so those run in parallel, while EUW and EUNE share one limit. Ctrl+C stops cleanly, and the next run carries on from there.
+The crawler always picks the region and rank with the fewest matches on the current patch. It uses 90% of the rate limit, which is roughly 6,000 matches an hour in total with a development key. Riot limits the Americas, Europe and Asia separately, so those run in parallel, while EUW and EUNE share one limit. Ctrl+C stops cleanly, and the next run carries on from there.
 
 Each player's final items, runes, summoner spells, KDA, gold and CS are saved too, for champion pages later. The site doesn't use them yet. Matches imported from SQLite don't have them.
+
+To save space, each crawl ends by deleting a region's matches from before the patch its All Ranks list is on. Tier lists stay saved until newer ones replace them.
 
 Each tier list needs 1,000 matches on a patch, and leaves out champions with under 100 games in a role. Reaching 1,000 for all ten ranks takes about 6 hours for NA and Korea, and 12 for Europe. Lists that small only include the most popular champions, so expect to need several times that.
 

@@ -3,7 +3,7 @@ import { afterEach, mock, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { crawl, isRemake, toRecord, type CrawlClient } from "./crawl.ts";
 import { comparePatches, MatchStore } from "./db.ts";
-import { type Pool, tiersIn } from "./pools.ts";
+import { type Pool, type RankTier, tiersIn } from "./pools.ts";
 import {
   msUntilSlot,
   parseRateLimits,
@@ -12,7 +12,7 @@ import {
   type RiotMatch,
   withHeadroom,
 } from "./riot.ts";
-import { buildTierLists } from "./stats.ts";
+import { buildTierLists, deleteOldMatches } from "./stats.ts";
 
 afterEach(() => mock.restoreAll());
 
@@ -384,7 +384,7 @@ test("saves builds and match length", async () => {
   await store.close();
 });
 
-test("replaces the saved tier lists", async () => {
+test("updates saved tier lists and keeps the others", async () => {
   const db = new PGlite();
   const store = await MatchStore.open({
     query: (sql, params) => db.query(sql, params),
@@ -392,14 +392,49 @@ test("replaces the saved tier lists", async () => {
   });
   await store.saveMatch(toRecord(fakeMatch("NA1_a"), "MASTER"));
   await store.saveMatch(toRecord(fakeMatch("KR_a"), "MASTER"));
-  const lists = await buildTierLists(store, champions, 1, 1);
-  assert.equal(lists.length, 2);
-  await store.saveTierLists(lists);
+  const [na, kr, ...others] = await buildTierLists(store, champions, 1, 1);
+  assert.equal(others.length, 0);
+  await store.saveTierLists([na, kr]);
 
-  const updated = { ...lists[0], matches: 5 };
+  const updated = { ...na, matches: 5 };
   await store.saveTierLists([updated]);
-  const { rows } = await db.query("SELECT region, rank, data FROM tier_lists");
-  assert.deepEqual(rows, [{ region: updated.region, rank: updated.rank, data: updated }]);
+  const { rows } = await db.query("SELECT data FROM tier_lists ORDER BY region DESC");
+  assert.deepEqual(rows, [{ data: updated }, { data: kr }]);
+  await store.close();
+});
+
+test("deletes old matches once a region's main list is on a newer patch", async () => {
+  const db = new PGlite();
+  const store = await MatchStore.open({
+    query: (sql, params) => db.query(sql, params),
+    end: () => db.close(),
+  });
+  const save = async (id: string, version: string, tier: RankTier = "GOLD") =>
+    store.saveMatch(toRecord(fakeMatch(id, version), tier));
+  // NA has enough on 16.10, but Korea only has enough on 16.9.
+  for (const i of [1, 2]) {
+    await save(`NA1_old${i}`, "16.9.1.1");
+    await save(`NA1_new${i}`, "16.10.1.1");
+    await save(`KR_old${i}`, "16.9.1.1");
+  }
+  await save("NA1_next", "16.11.1.1");
+  await save("KR_older", "16.8.1.1");
+  await save("KR_new", "16.10.1.1");
+  // Not enough for any list.
+  await save("EUW1_old", "16.9.1.1");
+
+  const lists = await buildTierLists(store, champions, 1, 2);
+  assert.equal(await deleteOldMatches(store, lists), 3);
+  const { rows } = await db.query<{ id: string }>("SELECT id FROM matches ORDER BY id");
+  assert.deepEqual(
+    rows.map(({ id }) => id),
+    ["EUW1_old", "KR_new", "KR_old1", "KR_old2", "NA1_new1", "NA1_new2", "NA1_next"],
+  );
+  for (const table of ["picks", "bans"]) {
+    const left = await db.query(`SELECT DISTINCT match_id FROM ${table}`);
+    assert.equal(left.rows.length, 7);
+  }
+  assert.equal(await deleteOldMatches(store, lists), 0);
   await store.close();
 });
 

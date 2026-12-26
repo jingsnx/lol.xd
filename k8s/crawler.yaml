@@ -5,7 +5,7 @@ metadata:
   name: crawler
   namespace: lol-xd
 spec:
-  # 4 AM to 8 AM Pacific, including during daylight saving time.
+  # 4 AM to 6 AM Pacific, including during daylight saving time.
   schedule: "0 4 * * *"
   timeZone: America/Los_Angeles
   concurrencyPolicy: Forbid
@@ -16,8 +16,8 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      # Stops at 8:10 AM even if a retry started late. The crawler saves as it goes.
-      activeDeadlineSeconds: 15000
+      # Stops at 6:10 AM even if a retry started late. The crawler saves as it goes.
+      activeDeadlineSeconds: 7800
       template:
         spec:
           restartPolicy: Never
@@ -40,7 +40,7 @@ spec:
             - name: crawler
               image: ghcr.io/jingsnx/lol-xd-crawler:latest
               imagePullPolicy: Always
-              args: ["crawl", "--hours", "4"]
+              args: ["crawl", "--hours", "2"]
               env:
                 - name: RIOT_API_KEY
                   valueFrom:

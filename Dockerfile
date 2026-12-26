@@ -19,4 +19,4 @@ RUN mkdir data && chown node:node data
 # Numeric, so Kubernetes can tell it isn't root.
 USER 1000
 ENTRYPOINT ["node", "crawler/main.ts"]
-CMD ["crawl", "--hours", "4"]
+CMD ["crawl", "--hours", "2"]

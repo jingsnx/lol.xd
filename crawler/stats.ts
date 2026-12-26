@@ -11,7 +11,7 @@ import {
   type TierListData,
   type TierListEntry,
 } from "../src/lib/types.ts";
-import type { MatchCount, MatchStore } from "./db.ts";
+import { comparePatches, type MatchCount, type MatchStore } from "./db.ts";
 import { LADDER_SHARE, type RankTier, tiersIn } from "./pools.ts";
 
 export const TIER_LIST_PATH = "data/tier-list.json";
@@ -137,6 +137,23 @@ export async function buildTierList(
     updatedAt: new Date().toISOString(),
     entries,
   };
+}
+
+/**
+ * Deletes a region's matches from before the patch its "All Ranks" list is on.
+ * Other ranks can take longer to switch, but their old lists are already saved.
+ */
+export async function deleteOldMatches(store: MatchStore, lists: TierListData[]) {
+  let deleted = 0;
+  for (const { region, rank, patch } of lists) {
+    if (rank !== "all") continue;
+    const old = (await store.matchCounts(region))
+      .map((count) => count.patch)
+      .filter((other) => comparePatches(other, patch) < 0);
+    if (old.length > 0) deleted += await store.deleteMatches(region, [...new Set(old)]);
+  }
+  if (deleted > 0) await store.reclaimSpace();
+  return deleted;
 }
 
 interface WeightedPicks {

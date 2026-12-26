@@ -287,19 +287,32 @@ export class MatchStore {
     );
   }
 
-  /** Replaces all saved tier lists. */
+  /** Keeps the saved tier lists that aren't in `lists`, such as ones still on the last patch. */
   async saveTierLists(lists: TierListData[]) {
     await this.#db.query(
-      `WITH saved AS (
-         INSERT INTO tier_lists (region, rank, data)
-         SELECT list ->> 'region', list ->> 'rank', list
-         FROM jsonb_array_elements($1::jsonb) AS list
-         ON CONFLICT (region, rank) DO UPDATE SET data = excluded.data
-         RETURNING region, rank
-       )
-       DELETE FROM tier_lists WHERE (region, rank) NOT IN (SELECT region, rank FROM saved)`,
+      `INSERT INTO tier_lists (region, rank, data)
+       SELECT list ->> 'region', list ->> 'rank', list
+       FROM jsonb_array_elements($1::jsonb) AS list
+       ON CONFLICT (region, rank) DO UPDATE SET data = excluded.data`,
       [JSON.stringify(lists)],
     );
+  }
+
+  /** Also deletes the matches' picks and bans. Returns how many matches there were. */
+  async deleteMatches(region: RegionFilter, patches: string[]): Promise<number> {
+    const [row] = await this.#rows<{ deleted: number }>(
+      `WITH deleted AS (
+         DELETE FROM matches WHERE ${IN_REGION} AND patch = ANY($2::text[]) RETURNING id
+       )
+       SELECT COUNT(*)::integer AS deleted FROM deleted`,
+      [idPrefix(region), patches],
+    );
+    return row.deleted;
+  }
+
+  /** Lets new rows use the space of deleted ones. */
+  async reclaimSpace() {
+    await this.#db.query("VACUUM matches, picks, bans");
   }
 
   async #rows<T>(sql: string, params: unknown[]): Promise<T[]> {
