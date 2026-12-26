@@ -5,7 +5,7 @@
     "region": "na",
     "matches": 7951,
     "minGames": 100,
-    "updatedAt": "2026-12-18T07:02:00.576Z",
+    "updatedAt": "2026-12-26T07:48:00.140Z",
     "entries": [
       {
         "championId": "Riven",
@@ -178,16 +178,6 @@
         "tier": "S"
       },
       {
-        "championId": "Fiddlesticks",
-        "name": "Fiddlesticks",
-        "role": "jungle",
-        "games": 162,
-        "winRate": 54.94,
-        "pickRate": 2.04,
-        "banRate": 1.8,
-        "tier": "S"
-      },
-      {
         "championId": "Brand",
         "name": "Brand",
         "role": "support",
@@ -195,6 +185,16 @@
         "winRate": 54.94,
         "pickRate": 2.04,
         "banRate": 2.52,
+        "tier": "S"
+      },
+      {
+        "championId": "Fiddlesticks",
+        "name": "Fiddlesticks",
+        "role": "jungle",
+        "games": 162,
+        "winRate": 54.94,
+        "pickRate": 2.04,
+        "banRate": 1.8,
         "tier": "S"
       },
       {
@@ -528,16 +528,6 @@
         "tier": "A"
       },
       {
-        "championId": "Chogath",
-        "name": "Cho'Gath",
-        "role": "top",
-        "games": 280,
-        "winRate": 51.79,
-        "pickRate": 3.52,
-        "banRate": 10.34,
-        "tier": "A"
-      },
-      {
         "championId": "Yorick",
         "name": "Yorick",
         "role": "top",
@@ -545,6 +535,16 @@
         "winRate": 51.79,
         "pickRate": 3.52,
         "banRate": 6.64,
+        "tier": "A"
+      },
+      {
+        "championId": "Chogath",
+        "name": "Cho'Gath",
+        "role": "top",
+        "games": 280,
+        "winRate": 51.79,
+        "pickRate": 3.52,
+        "banRate": 10.34,
         "tier": "A"
       },
       {
@@ -868,16 +868,6 @@
         "tier": "B"
       },
       {
-        "championId": "Sona",
-        "name": "Sona",
-        "role": "support",
-        "games": 512,
-        "winRate": 50.59,
-        "pickRate": 6.44,
-        "banRate": 1.04,
-        "tier": "B"
-      },
-      {
         "championId": "Zeri",
         "name": "Zeri",
         "role": "bottom",
@@ -885,6 +875,16 @@
         "winRate": 50.59,
         "pickRate": 6.44,
         "banRate": 2.33,
+        "tier": "B"
+      },
+      {
+        "championId": "Sona",
+        "name": "Sona",
+        "role": "support",
+        "games": 512,
+        "winRate": 50.59,
+        "pickRate": 6.44,
+        "banRate": 1.04,
         "tier": "B"
       },
       {
