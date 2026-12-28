@@ -44,7 +44,7 @@ Each tier list needs 1,000 matches on a patch, and leaves out champions with und
 - **Win rate:** wins / games, per champion and role
 - **Pick rate:** games in that role / all matches
 - **Ban rate:** matches with the champion banned / all matches
-- **Tier:** ranks every champion and role together by win rate. The top 10% are S, then A to 30%, B to 65%, C to 90%, and D for the rest
+- **Tier:** ranks every champion and role together by a score: win rate, plus 1.5 points each time pick rate doubles, plus 0.5 points per 10% ban rate. Bans don't have a role, so a champion's ban rate is split between its roles by pick rate. The top 10% are S, then A to 30%, B to 65%, C to 90%, and D for the rest
 
 Riot doesn't include ranks in match data, so a match counts as the rank of the player it was found through. Matches from before the crawler saved ranks came from Emerald+ players, and count as Emerald.
 

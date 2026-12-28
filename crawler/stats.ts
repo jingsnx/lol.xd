@@ -27,6 +27,10 @@ const MIN_PICK_RATE = 0.5;
 /** Share of all entries at or above each tier, best first. */
 const TIER_CUTOFFS: Record<Tier, number> = { S: 0.1, A: 0.3, B: 0.65, C: 0.9, D: 1 };
 
+/** What presence is worth when ranking champions, in points of win rate. */
+const POINTS_PER_PICK_RATE_DOUBLING = 1.5;
+const POINTS_PER_BAN_RATE_PERCENT = 0.05;
+
 export interface Champion {
   id: string;
   name: string;
@@ -121,13 +125,6 @@ export async function buildTierList(
 
   if (rows.length === 0) return null;
 
-  // Ranked across all roles, so a tier means the same in every role filter.
-  rows.sort((a, b) => b.winRate - a.winRate || b.pickRate - a.pickRate);
-  const entries: TierListEntry[] = rows.map((row, i) => ({
-    ...row,
-    tier: tierFor(i, rows.length),
-  }));
-
   return {
     patch,
     rank,
@@ -135,8 +132,33 @@ export async function buildTierList(
     matches,
     minGames,
     updatedAt: new Date().toISOString(),
-    entries,
+    entries: assignTiers(rows),
   };
+}
+
+/**
+ * Sorts by strength, best first. Ranked across all roles, so a tier means the
+ * same in every role filter.
+ */
+export function assignTiers(rows: Omit<TierListEntry, "tier">[]): TierListEntry[] {
+  const championPicks = new Map<string, number>();
+  for (const { championId, pickRate } of rows) {
+    championPicks.set(championId, (championPicks.get(championId) ?? 0) + pickRate);
+  }
+
+  return rows
+    .map((row) => {
+      // Bans don't have a role, so they're split by how often each one is played.
+      const roleShare = row.pickRate / championPicks.get(row.championId)!;
+      const score =
+        row.winRate +
+        // Logarithmic, so 2% to 4% matters as much as 10% to 20%.
+        POINTS_PER_PICK_RATE_DOUBLING * Math.log2(row.pickRate) +
+        POINTS_PER_BAN_RATE_PERCENT * row.banRate * roleShare;
+      return { row, score };
+    })
+    .sort((a, b) => b.score - a.score || b.row.winRate - a.row.winRate)
+    .map(({ row }, i) => ({ ...row, tier: tierFor(i, rows.length) }));
 }
 
 /**

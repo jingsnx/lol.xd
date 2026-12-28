@@ -12,7 +12,7 @@ import {
   type RiotMatch,
   withHeadroom,
 } from "./riot.ts";
-import { buildTierLists, deleteOldMatches } from "./stats.ts";
+import { assignTiers, buildTierLists, deleteOldMatches } from "./stats.ts";
 
 afterEach(() => mock.restoreAll());
 
@@ -287,6 +287,39 @@ test("computes rates from matches on the newest ready patch", async () => {
   assert.equal(winner.banRate, 0);
   assert.deepEqual(await buildTierLists(store, champions, 1, 100), []);
   await store.close();
+});
+
+test("ranks by win rate, pick rate and ban rate", () => {
+  const entry = (championId: string, winRate: number, pickRate: number, banRate = 0) => ({
+    championId,
+    name: championId,
+    role: "top" as const,
+    games: 1000,
+    winRate,
+    pickRate,
+    banRate,
+  });
+  const order = (...rows: ReturnType<typeof entry>[]) =>
+    assignTiers(rows).map(({ championId, winRate }) => `${championId} ${winRate}`);
+
+  assert.deepEqual(order(entry("Niche", 54, 2), entry("Popular", 53, 8)), [
+    "Popular 53",
+    "Niche 54",
+  ]);
+  assert.deepEqual(order(entry("Open", 52, 5), entry("Banned", 51, 5, 30)), [
+    "Banned 51",
+    "Open 52",
+  ]);
+  // Popularity alone doesn't make up for a much worse win rate.
+  assert.deepEqual(order(entry("Weak", 46, 16, 10), entry("Strong", 53, 4)), [
+    "Strong 53",
+    "Weak 46",
+  ]);
+  // The off-role only gets a tenth of the bans: 3 of 30.
+  assert.deepEqual(
+    order(entry("Flex", 48, 2, 30), entry("Flex", 50, 18, 30), entry("Other", 49, 2)),
+    ["Flex 50", "Other 49", "Flex 48"],
+  );
 });
 
 test("scales down ranks with more matches than their share of the ladder", async () => {
