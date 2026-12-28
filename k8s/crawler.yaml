@@ -1,4 +1,4 @@
-# Needs a Secret named lol-xd-crawler with RIOT_API_KEY and DATABASE_URL.
+# Needs k8s/postgres.yaml, and a Secret named lol-xd-crawler with RIOT_API_KEY.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -47,11 +47,13 @@ spec:
                     secretKeyRef:
                       name: lol-xd-crawler
                       key: RIOT_API_KEY
-                - name: DATABASE_URL
+                - name: POSTGRES_PASSWORD
                   valueFrom:
                     secretKeyRef:
-                      name: lol-xd-crawler
-                      key: DATABASE_URL
+                      name: lol-xd-postgres
+                      key: POSTGRES_PASSWORD
+                - name: DATABASE_URL
+                  value: postgresql://lolxd:$(POSTGRES_PASSWORD)@postgres:5432/lolxd
               resources:
                 requests:
                   cpu: 100m

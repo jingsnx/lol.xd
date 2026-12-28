@@ -3,14 +3,22 @@ a league of legends analytics tool
 
 ## Tier list data
 
-The crawler reads ranked solo queue matches from every rank on NA, EUW, EUNE and Korea, and stores them in Postgres (Neon). It then writes a tier list for each region and rank filter to the `tier_lists` table and to `data/tier-list.json`, with games and win, pick and ban rates. The site only reads the file, and shows sample data until it exists.
+The crawler reads ranked solo queue matches from every rank on NA, EUW, EUNE and Korea, and stores them in Postgres, which runs in the k3s cluster. It then writes a tier list for each region and rank filter to the `tier_lists` table and to `data/tier-list.json`, with games and win, pick and ban rates. The site only reads the file, and shows sample data until it exists.
 
 Needs Node 24 or newer, and a [Riot API key](https://developer.riotgames.com) and database URL in `.env.local`:
 
 ```
 RIOT_API_KEY=RGAPI-...
-DATABASE_URL=postgresql://...
+DATABASE_URL=postgresql://lolxd:PASSWORD@127.0.0.1:5433/lolxd
 ```
+
+The database is only reachable from inside the cluster, so keep `npm run db` running in another terminal while you use the commands below. It forwards port 5433. The password is in the `lol-xd-postgres` Secret:
+
+```sh
+kubectl --context k3s -n lol-xd get secret lol-xd-postgres -o jsonpath='{.data.POSTGRES_PASSWORD}' | base64 -d
+```
+
+`k8s/postgres.yaml` pins the database to node `s2`, since its 64 GiB volume is a folder on that node's disk. A second container holds the unused part of that space, so nothing else on the node can take it. There are no automatic backups.
 
 Development keys expire after 24 hours. The crawler creates any missing tables when it starts. Tests use an in-memory Postgres, so they don't need a database.
 

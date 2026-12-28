@@ -1,0 +1,164 @@
+# Needs a Secret named lol-xd-postgres with POSTGRES_PASSWORD.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: lol-xd
+spec:
+  accessModes: [ReadWriteOnce]
+  # A folder on the node's disk, so it can't move to another node. The size is only a label here.
+  # The reserve-space container below is what holds the space.
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 64Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: lol-xd
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+# The cluster is shared, so only this namespace can connect.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+  namespace: lol-xd
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: lol-xd
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [s2]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:18
+          env:
+            - name: POSTGRES_USER
+              value: lolxd
+            - name: POSTGRES_DB
+              value: lolxd
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: lol-xd-postgres
+                  key: POSTGRES_PASSWORD
+            # The same sort order as the Neon database this came from.
+            - name: POSTGRES_INITDB_ARGS
+              value: --locale-provider=builtin --locale=C.UTF-8
+          ports:
+            - containerPort: 5432
+          # Over TCP, since the temporary server during setup only uses the socket.
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, lolxd]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+        # Other workloads share the node's disk. This fills the unused part of the 64 GiB with a
+        # placeholder file, so they can't take it, and shrinks the file as the database grows.
+        - name: reserve-space
+          image: postgres:18
+          command: [bash, -c]
+          args:
+            - |
+              trap 'exit 0' TERM
+              file=/var/lib/postgresql/reserved
+              total=$((64 * 1024))
+              held=-1
+              while true; do
+                # In MiB. Files can vanish while du runs, which is fine.
+                used=$(du -sm /var/lib/postgresql/18 2>/dev/null | cut -f1)
+                want=$((total - ${used:-0}))
+                if ((want < 0)); then want=0; fi
+                change=$((want - held))
+                if ((held < 0 || change < -16 || change > 16)); then
+                  if truncate -s "${want}M" "$file" && { ((want == 0)) || fallocate -l "${want}M" "$file"; }; then
+                    held=$want
+                    echo "Database uses ${used:-0} MiB, holding ${want} MiB"
+                  fi
+                fi
+                sleep 30 & wait $!
+              done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

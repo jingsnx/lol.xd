@@ -1,13 +1,13 @@
 #!/bin/sh
-# Copies RIOT_API_KEY and DATABASE_URL from .env.local to the cluster, without printing them.
-# Run it again whenever one changes. The next crawl uses the new values.
+# Copies RIOT_API_KEY from .env.local to the cluster, without printing it.
+# Run it again whenever it changes. The next crawl uses the new value.
 set -eu
 cd "$(dirname "$0")/.."
 
 # Built first, so that nothing is sent if a value is missing.
 secret=$(node --env-file=.env.local -e '
   const stringData = {};
-  for (const name of ["RIOT_API_KEY", "DATABASE_URL"]) {
+  for (const name of ["RIOT_API_KEY"]) {
     const value = process.env[name];
     if (!value) {
       console.error(`${name} is missing from .env.local`);

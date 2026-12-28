@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test 'crawler/*.test.ts'",
+    "db": "kubectl --context k3s -n lol-xd port-forward svc/postgres 5433:5432",
     "crawl": "node --env-file=.env.local crawler/main.ts crawl",
     "stats": "node --env-file=.env.local crawler/main.ts stats"
   },
