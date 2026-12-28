@@ -8,13 +8,29 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        {SITE_NAME} has no accounts, and collects no personal information from visitors.
+        {SITE_NAME} has no accounts, and doesn&apos;t try to identify its visitors. It does count
+        visits, as described below.
       </p>
 
       <section>
         <h2>Visitors</h2>
         <ul>
-          <li>The site sets no cookies, and has no analytics, ads or tracking.</li>
+          <li>The site sets no cookies, and has no ads.</li>
+          <li>
+            The site uses Vercel Web Analytics to count visits and see which pages are used. For
+            each page view, Vercel records the time, the page address, the site that linked to it,
+            an approximate location (such as the city), and the browser, operating system and
+            device type.
+          </li>
+          <li>
+            To count unique visitors without cookies, Vercel creates an anonymous code from each
+            request. Visitor sessions are discarded after 24 hours, and Vercel says the data
+            isn&apos;t tied to any individual or IP address. See{" "}
+            <a href="https://vercel.com/docs/analytics/privacy-policy">
+              Vercel&apos;s Web Analytics privacy page
+            </a>
+            .
+          </li>
           <li>Your browser only loads content from this site, including the champion images.</li>
           <li>
             Like most websites, the company that hosts the site may keep standard request logs,
