@@ -27,9 +27,15 @@ const MIN_PICK_RATE = 0.5;
 /** Share of all entries at or above each tier, best first. */
 const TIER_CUTOFFS: Record<Tier, number> = { S: 0.1, A: 0.3, B: 0.65, C: 0.9, D: 1 };
 
+/**
+ * Few games make a win rate unreliable, so each one is scored as if it had this
+ * many extra games at 50%.
+ */
+const EXTRA_EVEN_GAMES = 200;
+
 /** What presence is worth when ranking champions, in points of win rate. */
-const POINTS_PER_PICK_RATE_DOUBLING = 1.5;
-const POINTS_PER_BAN_RATE_PERCENT = 0.05;
+const POINTS_PER_PICK_RATE_DOUBLING = 1.25;
+const POINTS_PER_BAN_RATE_PERCENT = 0.03;
 
 export interface Champion {
   id: string;
@@ -150,8 +156,10 @@ export function assignTiers(rows: Omit<TierListEntry, "tier">[]): TierListEntry[
     .map((row) => {
       // Bans don't have a role, so they're split by how often each one is played.
       const roleShare = row.pickRate / championPicks.get(row.championId)!;
+      const adjustedWinRate =
+        (row.winRate * row.games + 50 * EXTRA_EVEN_GAMES) / (row.games + EXTRA_EVEN_GAMES);
       const score =
-        row.winRate +
+        adjustedWinRate +
         // Logarithmic, so 2% to 4% matters as much as 10% to 20%.
         POINTS_PER_PICK_RATE_DOUBLING * Math.log2(row.pickRate) +
         POINTS_PER_BAN_RATE_PERCENT * row.banRate * roleShare;

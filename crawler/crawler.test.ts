@@ -289,12 +289,12 @@ test("computes rates from matches on the newest ready patch", async () => {
   await store.close();
 });
 
-test("ranks by win rate, pick rate and ban rate", () => {
-  const entry = (championId: string, winRate: number, pickRate: number, banRate = 0) => ({
+test("ranks by win rate, games, pick rate and ban rate", () => {
+  const entry = (championId: string, winRate: number, pickRate: number, banRate = 0, games = 1000) => ({
     championId,
     name: championId,
     role: "top" as const,
-    games: 1000,
+    games,
     winRate,
     pickRate,
     banRate,
@@ -314,6 +314,11 @@ test("ranks by win rate, pick rate and ban rate", () => {
   assert.deepEqual(order(entry("Weak", 46, 16, 10), entry("Strong", 53, 4)), [
     "Strong 53",
     "Weak 46",
+  ]);
+  // A win rate from few games counts for less.
+  assert.deepEqual(order(entry("Unproven", 55, 5, 0, 100), entry("Proven", 54, 5, 0, 3000)), [
+    "Proven 54",
+    "Unproven 55",
   ]);
   // The off-role only gets a tenth of the bans: 3 of 30.
   assert.deepEqual(

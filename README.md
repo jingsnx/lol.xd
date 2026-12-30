@@ -30,11 +30,12 @@ docker build --platform linux/amd64 -t ghcr.io/jingsnx/lol-xd-crawler:latest --p
 Each champion and role gets a score, in points of win rate:
 
 ```
-score = win rate + 1.5 × log2(pick rate) + 0.05 × ban rate × role share
+score = adjusted win rate + 1.25 × log2(pick rate) + 0.03 × ban rate × role share
 ```
 
-- **Pick rate:** each doubling adds 1.5 points, so a high win rate counts for less on a rarely played champion.
-- **Ban rate:** each 10% adds 0.5 points. Bans don't have a role, so they're split by role share: the part of the champion's picks that are in that role.
+- **Adjusted win rate:** counts 200 extra games at 50%, since a win rate from few games is unreliable. The site still shows the real one.
+- **Pick rate:** each doubling adds 1.25 points, so a high win rate counts for less on a rarely played champion.
+- **Ban rate:** each 10% adds 0.3 points. Bans don't have a role, so they're split by role share: the part of the champion's picks that are in that role.
 
 All roles are ranked together by score. The top 10% are S, then A to 30%, B to 65%, C to 90%, and D for the rest.
 
