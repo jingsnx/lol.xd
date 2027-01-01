@@ -7,7 +7,7 @@ A League of Legends analytics tool. A crawler collects ranked solo queue matches
 Everything except the site runs in the `lol-xd` namespace:
 
 - **Postgres** (`k8s/postgres.yaml`): stores matches and tier lists on node `s2`'s disk, with 64 GiB reserved. Only reachable from inside the namespace, or through `npm run db`. There are no automatic backups.
-- **Crawler** (`k8s/crawler.yaml`): runs daily from 4 to 6 AM Pacific, and saves to Postgres. Each run ends by sending the tier lists to the site and deleting matches from old patches.
+- **Crawler** (`k8s/crawler.yaml`): runs daily from midnight to 6 AM Pacific, and saves to Postgres. Each run ends by sending the tier lists to the site and deleting matches from old patches.
 
 ## Updating the site
 
