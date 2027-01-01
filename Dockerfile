@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 # Only the site needs these. Versions still come from the lockfile.
 RUN npm pkg delete devDependencies dependencies.next dependencies.react \
       dependencies.react-dom dependencies.@neon/config dependencies.@neon/env \
-      dependencies.@vercel/analytics \
+      dependencies.@vercel/analytics dependencies.@vercel/blob \
   && npm install --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM node:24-slim

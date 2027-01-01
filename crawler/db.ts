@@ -298,6 +298,15 @@ export class MatchStore {
     );
   }
 
+  /** Every saved tier list, including ones that the latest run didn't update. */
+  async tierLists(): Promise<TierListData[]> {
+    const rows = await this.#rows<{ data: TierListData }>(
+      "SELECT data FROM tier_lists ORDER BY region, rank",
+      [],
+    );
+    return rows.map(({ data }) => data);
+  }
+
   /** Also deletes the matches' picks and bans. Returns how many matches there were. */
   async deleteMatches(region: RegionFilter, patches: string[]): Promise<number> {
     const [row] = await this.#rows<{ deleted: number }>(

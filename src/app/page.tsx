@@ -6,7 +6,7 @@ import { getTierList } from "@/lib/tier-list";
 
 export default async function Home() {
   const version = await getGameVersion();
-  const data = getTierList("na", "emerald+");
+  const data = await getTierList("na", "emerald+");
 
   return (
     <main className="mx-auto max-w-[1107px] px-4 pb-16 pt-7 text-center">

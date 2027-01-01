@@ -3,6 +3,7 @@ import { afterEach, mock, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { crawl, isRemake, toRecord, type CrawlClient } from "./crawl.ts";
 import { comparePatches, MatchStore } from "./db.ts";
+import { publishTierLists } from "./publish.ts";
 import { type Pool, type RankTier, tiersIn } from "./pools.ts";
 import {
   msUntilSlot,
@@ -433,6 +434,7 @@ test("updates saved tier lists and keeps the others", async () => {
   await store.saveTierLists([updated]);
   const { rows } = await db.query("SELECT data FROM tier_lists ORDER BY region DESC");
   assert.deepEqual(rows, [{ data: updated }, { data: kr }]);
+  assert.deepEqual(await store.tierLists(), [kr, updated]);
   await store.close();
 });
 
@@ -476,4 +478,25 @@ test("counts a champion banned by both teams once", async () => {
   await store.saveMatch(toRecord(fakeMatch("NA1_a"), "GOLD"));
   assert.equal((await store.banTotals("na", "16.24"))[0].bans, 1);
   await store.close();
+});
+
+test("sends tier lists to the site, and retries", async () => {
+  const statuses = [500, 200];
+  const request = mock.method(globalThis, "fetch", async () =>
+    new Response("", { status: statuses.shift() }),
+  );
+  await publishTierLists("https://example.com", "secret", [], 0);
+  assert.equal(request.mock.callCount(), 2);
+  const [url, init] = request.mock.calls[1].arguments as unknown as [URL, RequestInit];
+  assert.equal(url.href, "https://example.com/api/tier-list");
+  assert.equal(init.method, "PUT");
+  assert.equal(new Headers(init.headers).get("authorization"), "Bearer secret");
+});
+
+test("gives up on the site after three tries", async () => {
+  const request = mock.method(globalThis, "fetch", async () =>
+    new Response("Wrong token", { status: 401 }),
+  );
+  await assert.rejects(publishTierLists("https://example.com", "secret", [], 0), /401: Wrong token/);
+  assert.equal(request.mock.callCount(), 3);
 });

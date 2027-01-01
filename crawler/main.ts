@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { RANK_FILTERS, REGION_FILTERS } from "../src/lib/types.ts";
 import { crawl } from "./crawl.ts";
 import { connect, MatchStore } from "./db.ts";
+import { publishTierLists } from "./publish.ts";
 import { RiotClient, RiotKeyError } from "./riot.ts";
 import {
   buildTierLists,
@@ -53,8 +54,8 @@ async function runStats(store: MatchStore, minGames: number, minMatches: number)
 
   if (lists.length > 0) {
     await store.saveTierLists(lists);
-    // The site still reads this file.
-    writeTierLists(lists);
+    // The copy the site uses in development.
+    writeTierLists(await store.tierLists());
     console.log(`Saved ${lists.length} tier lists to the database and ${TIER_LIST_PATH}`);
   } else {
     console.log(
@@ -62,6 +63,23 @@ async function runStats(store: MatchStore, minGames: number, minMatches: number)
     );
   }
   return lists;
+}
+
+async function publish(store: MatchStore) {
+  const { SITE_URL, SITE_UPDATE_TOKEN } = process.env;
+  if (!SITE_URL || !SITE_UPDATE_TOKEN) {
+    console.log("Didn't update the site, since SITE_URL or SITE_UPDATE_TOKEN is not set");
+    return;
+  }
+  const lists = await store.tierLists();
+  if (lists.length === 0) return;
+  try {
+    await publishTierLists(SITE_URL, SITE_UPDATE_TOKEN, lists);
+    console.log(`Sent ${lists.length} tier lists to ${SITE_URL}`);
+  } catch (error) {
+    // Not fatal, or Kubernetes would start the whole crawl over. The next run sends them again.
+    console.error("Couldn't update the site:", error);
+  }
 }
 
 function positiveInteger(name: string, value: string) {
@@ -106,6 +124,7 @@ async function main() {
   try {
     if (command === "crawl") await runCrawl(store, target, hours);
     const lists = await runStats(store, minGames, minMatches);
+    await publish(store);
     if (command === "crawl") {
       const deleted = await deleteOldMatches(store, lists);
       if (deleted > 0) console.log(`Deleted ${deleted} matches from old patches`);

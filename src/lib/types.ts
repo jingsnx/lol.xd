@@ -47,7 +47,7 @@ export interface TierListEntry {
   banRate: number;
 }
 
-/** One region and rank. The crawler writes a list of these to data/tier-list.json. */
+/** One region and rank. The crawler sends a list of these to the site. */
 export interface TierListData {
   /** In Data Dragon's numbering, e.g. "16.24". */
   patch: string;

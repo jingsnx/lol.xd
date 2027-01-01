@@ -1,4 +1,5 @@
-# Needs k8s/postgres.yaml, and a Secret named lol-xd-crawler with RIOT_API_KEY.
+# Needs k8s/postgres.yaml, and a Secret named lol-xd-crawler with RIOT_API_KEY and
+# SITE_UPDATE_TOKEN. k8s/update-secret.sh creates that one.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -47,6 +48,15 @@ spec:
                     secretKeyRef:
                       name: lol-xd-crawler
                       key: RIOT_API_KEY
+                - name: SITE_URL
+                  value: https://lol-xd-sigma.vercel.app
+                # Without it, the crawler still runs but doesn't update the site.
+                - name: SITE_UPDATE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: lol-xd-crawler
+                      key: SITE_UPDATE_TOKEN
+                      optional: true
                 - name: POSTGRES_PASSWORD
                   valueFrom:
                     secretKeyRef:
